@@ -31,6 +31,8 @@
     html,
     body {
       min-height: 100%;
+      width: 100%;
+      overflow-x: hidden;
       background: #060f1b;
       color: var(--text);
       font-family: Arial, Helvetica, sans-serif;
@@ -48,10 +50,15 @@
       max-width: 720px;
       min-height: 100dvh;
       margin: 0 auto;
+      overflow-x: hidden;
       background: radial-gradient(ellipse at 78% 0%, #193a5a 0, transparent 38%), var(--navy);
       box-shadow: 0 24px 70px #00101f66;
       display: flex;
       flex-direction: column;
+    }
+
+    .shell * {
+      min-width: 0;
     }
 
     .topbar {
@@ -574,6 +581,134 @@
       pointer-events: none;
     }
 
+    .express-card {
+      background: linear-gradient(145deg, #162b46, #0d1a2c);
+      border: 1px solid #ffc85a55;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: inset 0 0 0 1px #ffc85a18, 0 12px 26px #0004;
+      display: none;
+    }
+
+    .express-card.visible {
+      display: block;
+    }
+
+    .express-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .express-badge {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .express-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .express-item {
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: #071322;
+      border: 1px solid var(--line);
+    }
+
+    .express-item small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .express-item strong {
+      display: block;
+      font-size: 14px;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .express-item.price strong {
+      color: var(--gold);
+      font-size: 16px;
+    }
+
+    .step-hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 420px) {
+      .topbar {
+        padding: 11px 13px;
+      }
+
+      .brand {
+        font-size: 13px;
+        gap: 8px;
+      }
+
+      .brand-mark {
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+      }
+
+      .nav-pill {
+        padding: 7px 10px;
+        font-size: 11px;
+      }
+
+      main {
+        padding: 16px 12px 28px;
+      }
+
+      .card {
+        padding: 15px 13px;
+      }
+
+      .games-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .express-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-line {
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .summary-line strong {
+        text-align: left;
+      }
+
+      .pay-amount {
+        font-size: 28px;
+      }
+
+      .footer-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+      }
+
+      .footer-action {
+        justify-content: center;
+        text-align: center;
+      }
+    }
+
     footer {
       border-top: 1px solid #ffffff14;
       padding: 18px 16px 22px;
@@ -639,27 +774,52 @@
       <div class="hero-head">
         <div class="eyebrow"><span class="dot"></span> Manual UPI Checkout</div>
         <h1>Complete your <span>top-up order.</span></h1>
-        <p>Select your game and pack, pay via UPI QR or app, then submit the 12-digit UTR number for fast verification
-          and delivery.</p>
+        <p id="heroSubtitle">Select your game and pack, pay via UPI QR or app, then submit the 12-digit UTR number for
+          fast verification and delivery.</p>
       </div>
+
+      <section class="express-card" id="expressCard" aria-label="Selected order summary">
+        <div class="express-head">
+          <span class="express-badge">✓ Selected Order</span>
+          <button type="button" class="btn-small" id="changeOrderBtn">Change</button>
+        </div>
+        <div class="express-grid">
+          <div class="express-item">
+            <small>Game</small>
+            <strong id="expressGame">-</strong>
+          </div>
+          <div class="express-item">
+            <small>Pack</small>
+            <strong id="expressPack">-</strong>
+          </div>
+          <div class="express-item price">
+            <small>Amount</small>
+            <strong id="expressPrice">₹0</strong>
+          </div>
+          <div class="express-item" id="expressUidWrap">
+            <small>Player ID / UID</small>
+            <strong id="expressUid">-</strong>
+          </div>
+        </div>
+      </section>
 
       <form id="gwOrderForm" novalidate>
         <!-- Step 1: Game -->
-        <section class="card">
-          <div class="step-title"><span class="step-num">1</span> Select Game</div>
+        <section class="card" id="stepGameCard">
+          <div class="step-title"><span class="step-num" id="stepGameNum">1</span> Select Game</div>
           <div class="games-grid" id="gamesGrid"></div>
         </section>
 
         <!-- Step 2: Pack -->
-        <section class="card">
-          <div class="step-title"><span class="step-num">2</span> Select Pack</div>
+        <section class="card" id="stepPackCard">
+          <div class="step-title"><span class="step-num" id="stepPackNum">2</span> Select Pack</div>
           <div class="packs-grid" id="packsGrid"></div>
         </section>
 
         <!-- Step 3: Player Details -->
-        <section class="card">
-          <div class="step-title"><span class="step-num">3</span> Player Details</div>
-          <div class="field">
+        <section class="card" id="stepPlayerCard">
+          <div class="step-title"><span class="step-num" id="stepPlayerNum">3</span> Player Details</div>
+          <div class="field" id="playerIdField">
             <label for="gameId">Game / Player ID *</label>
             <input type="text" id="gameId" name="gameId" autocomplete="off"
               placeholder="Enter your exact Player ID / UID" required />
@@ -672,8 +832,8 @@
         </section>
 
         <!-- Step 4: UPI Payment -->
-        <section class="card">
-          <div class="step-title"><span class="step-num">4</span> Pay via UPI</div>
+        <section class="card" id="stepPayCard">
+          <div class="step-title"><span class="step-num" id="stepPayNum">4</span> Pay via UPI</div>
           <div class="upi-box">
             <div class="qr-wrap" id="qrContainer">
               <img id="fallbackQr" src="upi-qr.png" alt="UPI QR Code" style="display:none;" />
@@ -695,8 +855,8 @@
         </section>
 
         <!-- Step 5: UTR & Submit -->
-        <section class="card">
-          <div class="step-title"><span class="step-num">5</span> Confirm Payment</div>
+        <section class="card" id="stepConfirmCard">
+          <div class="step-title"><span class="step-num" id="stepConfirmNum">5</span> Confirm Payment</div>
           <div class="summary-line">
             <span>Selected Order</span>
             <strong id="orderSummary">-</strong>
@@ -818,6 +978,21 @@
 
     const storeBrandText = document.getElementById('storeBrandText');
     const storeYear = document.getElementById('storeYear');
+    const heroSubtitle = document.getElementById('heroSubtitle');
+    const expressCard = document.getElementById('expressCard');
+    const expressGame = document.getElementById('expressGame');
+    const expressPack = document.getElementById('expressPack');
+    const expressPrice = document.getElementById('expressPrice');
+    const expressUidWrap = document.getElementById('expressUidWrap');
+    const expressUid = document.getElementById('expressUid');
+    const changeOrderBtn = document.getElementById('changeOrderBtn');
+    const stepGameCard = document.getElementById('stepGameCard');
+    const stepPackCard = document.getElementById('stepPackCard');
+    const stepPlayerCard = document.getElementById('stepPlayerCard');
+    const playerIdField = document.getElementById('playerIdField');
+    const stepPlayerNum = document.getElementById('stepPlayerNum');
+    const stepPayNum = document.getElementById('stepPayNum');
+    const stepConfirmNum = document.getElementById('stepConfirmNum');
     const gamesGrid = document.getElementById('gamesGrid');
     const packsGrid = document.getElementById('packsGrid');
     const gameNoteEl = document.getElementById('gameNote');
@@ -835,9 +1010,60 @@
     const submitBtn = document.getElementById('submitBtn');
     const statusBox = document.getElementById('statusBox');
 
+    let isExpressMode = false;
+    let hasPrefilledUid = false;
+
     storeBrandText.textContent = CONFIG.STORE_NAME.toUpperCase();
     upiIdTextEl.textContent = CONFIG.UPI_ID;
     if (storeYear) storeYear.textContent = new Date().getFullYear();
+
+    function applyModeUI() {
+      if (isExpressMode) {
+        expressCard.className = 'express-card visible';
+        stepGameCard.className = 'card step-hidden';
+        stepPackCard.className = 'card step-hidden';
+        if (hasPrefilledUid) {
+          expressUidWrap.style.display = '';
+          playerIdField.style.display = 'none';
+          const note = (CONFIG.GAME_NOTES && CONFIG.GAME_NOTES[selectedGame]) || '';
+          if (note) {
+            stepPlayerCard.className = 'card';
+            stepPlayerNum.textContent = '1';
+            stepPayNum.textContent = '2';
+            stepConfirmNum.textContent = '3';
+          } else {
+            stepPlayerCard.className = 'card step-hidden';
+            stepPayNum.textContent = '1';
+            stepConfirmNum.textContent = '2';
+          }
+        } else {
+          expressUidWrap.style.display = 'none';
+          playerIdField.style.display = '';
+          stepPlayerCard.className = 'card';
+          stepPlayerNum.textContent = '1';
+          stepPayNum.textContent = '2';
+          stepConfirmNum.textContent = '3';
+        }
+        heroSubtitle.textContent = 'Pay via UPI QR or app, then submit the 12-digit UTR number to confirm your order.';
+      } else {
+        expressCard.className = 'express-card';
+        stepGameCard.className = 'card';
+        stepPackCard.className = 'card';
+        stepPlayerCard.className = 'card';
+        playerIdField.style.display = '';
+        stepPlayerNum.textContent = '3';
+        stepPayNum.textContent = '4';
+        stepConfirmNum.textContent = '5';
+        heroSubtitle.textContent = 'Select your game and pack, pay via UPI QR or app, then submit the 12-digit UTR number for fast verification and delivery.';
+      }
+    }
+
+    changeOrderBtn.addEventListener('click', () => {
+      isExpressMode = false;
+      hasPrefilledUid = false;
+      applyModeUI();
+      stepGameCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
 
     // Support deep-link pre-selection from index.html (?game=...&pack=...&uid=...)
     (function applyQueryParams() {
@@ -846,25 +1072,35 @@
       const reqGame = params.get('game');
       const reqPack = params.get('pack');
       const reqUid = params.get('uid');
+      let matchedGame = false;
+      let matchedPack = false;
 
       if (reqGame) {
         const gameMatch = gameNames.find((g) => normalizeKey(g) === normalizeKey(reqGame));
         if (gameMatch) {
           selectedGame = gameMatch;
           selectedPack = CONFIG.CATALOG[selectedGame][0];
+          matchedGame = true;
         }
       }
 
-      if (reqPack) {
+      if (reqPack && matchedGame) {
         const packMatch = CONFIG.CATALOG[selectedGame].find(
           (p) => normalizeKey(p.name) === normalizeKey(reqPack)
         );
-        if (packMatch) selectedPack = packMatch;
+        if (packMatch) {
+          selectedPack = packMatch;
+          matchedPack = true;
+        }
       }
 
-      if (reqUid) {
+      if (reqUid && reqUid.trim()) {
         gameIdInput.value = reqUid.trim();
+        hasPrefilledUid = true;
       }
+
+      isExpressMode = matchedGame && matchedPack;
+      applyModeUI();
     })();
 
     fallbackQr.addEventListener('error', () => {
@@ -943,6 +1179,10 @@
       const upiUrl = buildUpiUrl(amount);
       payAmountEl.textContent = formattedAmount;
       orderSummaryEl.textContent = selectedGame + ' • ' + selectedPack.name + ' (' + formattedAmount + ')';
+      expressGame.textContent = selectedGame;
+      expressPack.textContent = selectedPack.name;
+      expressPrice.textContent = formattedAmount;
+      expressUid.textContent = gameIdInput.value.trim() || '-';
       upiPayBtn.href = upiUrl;
 
       const note = (CONFIG.GAME_NOTES && CONFIG.GAME_NOTES[selectedGame]) || '';
@@ -1131,7 +1371,11 @@
             'ok',
             '✅ ऑर्डर मिल गया! Order ID: ' + result.orderId + ' — पेमेंट वेरिफाई होते ही टॉप-अप भेज दिया जाएगा।'
           );
-          form.reset();
+          utrInput.value = '';
+          form.contact.value = '';
+          if (!hasPrefilledUid) {
+            gameIdInput.value = '';
+          }
         } else {
           showStatus('err', '❌ ' + ((result && result.error) || 'Order submit नहीं हो पाया।'));
         }
