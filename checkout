@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#081322" />
+  <title>GW Gaming Store — UPI Checkout</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <style>
+    :root {
+      --navy: #081322;
+      --panel: #101e31;
+      --panel2: #14263d;
+      --line: #263b55;
+      --text: #f4f7fb;
+      --muted: #a8b6c8;
+      --gold: #ffc85a;
+      --cyan: #66d8ff;
+      --green: #68e0a2;
+      --danger: #ff9f94;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      background: #060f1b;
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 720px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: radial-gradient(ellipse at 78% 0%, #193a5a 0, transparent 38%), var(--navy);
+      box-shadow: 0 24px 70px #00101f66;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 18px;
+      background: rgba(8, 19, 34, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #ffffff16;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 0.3px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      color: #fff;
+      background: linear-gradient(145deg, #22c1c3, #2563eb 58%, #9333ea);
+      box-shadow: 0 7px 22px #2563eb55;
+      flex: 0 0 40px;
+    }
+
+    .brand-mark svg {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #ffffff08;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .nav-pill:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    main {
+      flex: 1;
+      padding: 22px 16px 36px;
+    }
+
+    .hero-head {
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      margin-bottom: 8px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green);
+    }
+
+    .hero-head h1 {
+      font-size: clamp(26px, 6vw, 34px);
+      font-weight: 900;
+      letter-spacing: -0.8px;
+      line-height: 1.1;
+    }
+
+    .hero-head h1 span {
+      color: var(--gold);
+    }
+
+    .hero-head p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 7px;
+      line-height: 1.55;
+    }
+
+    .card {
+      background: linear-gradient(155deg, var(--panel2), var(--panel));
+      border: 1px solid #ffffff1c;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px #0003;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), #ff9d53);
+      color: #17202c;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      flex: 0 0 26px;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .game-btn {
+      background: #0b1728;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 12px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .game-btn:hover {
+      border-color: var(--gold);
+    }
+
+    .game-btn.active {
+      border-color: var(--gold);
+      background: #ffc85a1c;
+      box-shadow: inset 0 0 0 1px #ffc85a44;
+      color: #ffffff;
+    }
+
+    .game-btn small {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .packs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      gap: 9px;
+    }
+
+    @media (max-width: 420px) {
+      .packs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .pack-btn {
+      background: #0b1728;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 11px 10px;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: 62px;
+    }
+
+    .pack-btn:hover {
+      border-color: var(--gold);
+    }
+
+    .pack-btn.active {
+      border-color: var(--green);
+      background: #68e0a21c;
+      box-shadow: inset 0 0 0 1px #68e0a244;
+    }
+
+    .pack-name {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .pack-price {
+      display: block;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--gold);
+      margin-top: 4px;
+    }
+
+    .pack-btn.active .pack-price {
+      color: var(--green);
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="tel"] {
+      width: 100%;
+      min-height: 46px;
+      background: #071322;
+      border: 1.5px solid var(--line);
+      border-radius: 11px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      padding: 11px 13px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px #66d8ff22;
+    }
+
+    .game-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid #66d8ff33;
+      border-radius: 10px;
+      background: #66d8ff0d;
+      color: #c7d8e7;
+      font-size: 12px;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .game-note.visible {
+      display: block;
+    }
+
+    .upi-box {
+      display: grid;
+      grid-template-columns: 196px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 560px) {
+      .upi-box {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .qr-wrap {
+        margin: 0 auto;
+      }
+
+      .upi-id-row {
+        justify-content: center;
+      }
+    }
+
+    .qr-wrap {
+      width: 196px;
+      height: 196px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 2px solid #ffc85a55;
+      box-shadow: 0 10px 26px #0005;
+    }
+
+    .qr-wrap img,
+    .qr-wrap canvas {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      height: auto;
+      display: block;
+    }
+
+    .qr-fallback-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: #17202c;
+      text-align: center;
+      padding: 8px;
+      display: none;
+    }
+
+    .pay-amount {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .upi-id-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 13px;
+      flex-wrap: wrap;
+    }
+
+    .upi-id-chip {
+      background: #071322;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .btn-small {
+      background: #ffffff10;
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-small:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .btn-upi {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 46px;
+      background: linear-gradient(135deg, var(--gold), #ff9d53);
+      color: #17202c;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 12px 16px;
+      border-radius: 11px;
+      transition: filter 0.15s, transform 0.15s;
+    }
+
+    .btn-upi:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      border-radius: 11px;
+      background: #071322;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .summary-line strong {
+      color: var(--gold);
+      text-align: right;
+    }
+
+    .btn-submit {
+      width: 100%;
+      min-height: 48px;
+      background: linear-gradient(135deg, var(--green), #38c982);
+      color: #062112;
+      border: none;
+      border-radius: 11px;
+      padding: 13px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: filter 0.15s, opacity 0.15s;
+    }
+
+    .btn-submit:hover {
+      filter: brightness(1.05);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .status-box {
+      margin-top: 13px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      line-height: 1.55;
+      display: none;
+    }
+
+    .status-box.ok {
+      display: block;
+      background: rgba(104, 224, 162, 0.14);
+      border: 1px solid rgba(104, 224, 162, 0.45);
+      color: #d6fce8;
+    }
+
+    .status-box.loading {
+      display: block;
+      background: rgba(102, 216, 255, 0.12);
+      border: 1px solid rgba(102, 216, 255, 0.4);
+      color: #d2f1ff;
+    }
+
+    .status-box.err {
+      display: block;
+      background: rgba(255, 159, 148, 0.14);
+      border: 1px solid rgba(255, 159, 148, 0.45);
+      color: #ffd3ce;
+    }
+
+    .support-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 13px 15px;
+      border: 1px solid #68e0a233;
+      border-radius: 13px;
+      background: #68e0a20c;
+      font-size: 12px;
+      color: #d2f2e0;
+    }
+
+    .support-bar a {
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    footer {
+      border-top: 1px solid #ffffff14;
+      padding: 18px 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .footer-action {
+      display: inline-flex;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #ffffff06;
+      color: #d4deea;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .footer-action:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .footer-disclaimer {
+      flex-basis: 100%;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M13 17.5 9.5 28c-1.1 3.3 2.7 5.8 5.4 3.4l4.1-3.6h10l4.1 3.6c2.7 2.4 6.5-.1 5.4-3.4L35 17.5a5 5 0 0 0-4.7-3.3H17.7a5 5 0 0 0-4.7 3.3Z"
+              fill="white" fill-opacity=".18" stroke="white" stroke-width="2.3" />
+            <path d="M17 19v7m-3.5-3.5h7M29 21h.1M33 25h.1" stroke="white" stroke-width="2.7" stroke-linecap="round" />
+            <path d="M22 14.5 25 10l1.2 4.2 3.8-1.4-3.1 4.7" stroke="#FFE78A" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span id="storeBrandText">GW GAMING STORE</span>
+      </a>
+      <nav class="top-nav" aria-label="Checkout navigation">
+        <a class="nav-pill" href="index.html#games">← Store</a>
+        <a class="nav-pill" href="https://wa.me/918450924466" target="_blank" rel="noopener noreferrer">Support</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="hero-head">
+        <div class="eyebrow"><span class="dot"></span> Manual UPI Checkout</div>
+        <h1>Complete your <span>top-up order.</span></h1>
+        <p>Select your game and pack, pay via UPI QR or app, then submit the 12-digit UTR number for fast verification
+          and delivery.</p>
+      </div>
+
+      <form id="gwOrderForm" novalidate>
+        <!-- Step 1: Game -->
+        <section class="card">
+          <div class="step-title"><span class="step-num">1</span> Select Game</div>
+          <div class="games-grid" id="gamesGrid"></div>
+        </section>
+
+        <!-- Step 2: Pack -->
+        <section class="card">
+          <div class="step-title"><span class="step-num">2</span> Select Pack</div>
+          <div class="packs-grid" id="packsGrid"></div>
+        </section>
+
+        <!-- Step 3: Player Details -->
+        <section class="card">
+          <div class="step-title"><span class="step-num">3</span> Player Details</div>
+          <div class="field">
+            <label for="gameId">Game / Player ID *</label>
+            <input type="text" id="gameId" name="gameId" autocomplete="off"
+              placeholder="Enter your exact Player ID / UID" required />
+          </div>
+          <div class="field">
+            <label for="contact">WhatsApp / Telegram Number (optional)</label>
+            <input type="text" id="contact" name="contact" placeholder="For order updates" />
+          </div>
+          <div class="game-note" id="gameNote"></div>
+        </section>
+
+        <!-- Step 4: UPI Payment -->
+        <section class="card">
+          <div class="step-title"><span class="step-num">4</span> Pay via UPI</div>
+          <div class="upi-box">
+            <div class="qr-wrap" id="qrContainer">
+              <img id="fallbackQr" src="upi-qr.png" alt="UPI QR Code" style="display:none;" />
+              <span class="qr-fallback-text" id="qrFallbackText">QR unavailable — copy UPI ID or tap Pay via UPI
+                App</span>
+            </div>
+            <div>
+              <div class="hint" style="margin-top:0;">Amount to Pay</div>
+              <div class="pay-amount" id="payAmount">₹0</div>
+              <div class="upi-id-row">
+                <span class="upi-id-chip" id="upiIdText"></span>
+                <button type="button" class="btn-small" id="copyUpiBtn">Copy UPI ID</button>
+              </div>
+              <a href="#" class="btn-upi" id="upiPayBtn">Pay via UPI App</a>
+              <p class="hint">Scan the QR or tap the button on mobile. After paying, enter the 12-digit UTR number
+                below. Never share your UPI PIN, OTP, or password.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 5: UTR & Submit -->
+        <section class="card">
+          <div class="step-title"><span class="step-num">5</span> Confirm Payment</div>
+          <div class="summary-line">
+            <span>Selected Order</span>
+            <strong id="orderSummary">-</strong>
+          </div>
+          <div class="field">
+            <label for="utr">12-Digit UPI UTR / Ref Number *</label>
+            <input type="text" id="utr" name="utr" inputmode="numeric" autocomplete="off"
+              placeholder="e.g. 435512345678" required />
+            <p class="hint">Found as "UTR" in PhonePe, "UPI transaction ID" in GPay, and "UPI Ref No." in Paytm.</p>
+          </div>
+
+          <!-- Honeypot for spam bots -->
+          <input class="hp-field" type="text" name="website" tabindex="-1" autocomplete="off" />
+
+          <button type="submit" class="btn-submit" id="submitBtn">Submit Order</button>
+          <div class="status-box" id="statusBox" role="status" aria-live="polite"></div>
+        </section>
+      </form>
+
+      <div class="support-bar">
+        <span>Need help with Delta Force, Clash of Clans, VN/TW versions, or Binance?</span>
+        <a href="https://wa.me/918450924466" target="_blank" rel="noopener noreferrer">WhatsApp +91 84509 24466 →</a>
+      </div>
+    </main>
+
+    <footer>
+      <span>© <span id="storeYear"></span> GW Gaming</span>
+      <div class="footer-actions">
+        <a class="footer-action" href="index.html#purchase-history">Purchase History</a>
+        <a class="footer-action" href="index.html#privacy-policy">Privacy Policy</a>
+        <a class="footer-action" href="index.html#terms-and-conditions">Terms &amp; Conditions</a>
+        <a class="footer-action" href="index.html#refund-policy">Refund Policy</a>
+      </div>
+      <span class="footer-disclaimer">Independent digital top-up seller. Game names and marks belong to their respective
+        owners.</span>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION — Script URL, UPI ID, Store Name & Live Catalog
+    // NEVER put Telegram Bot Token or Chat ID in this file (keep in Code.gs Script Properties)
+    // =========================================================================
+    const CONFIG = {
+      SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzaS7qQow82KhZTNocP0ex-J71t38cxhTfbdMi2xHEDvxTV-YtyuGkGna6AJiI9x4LgyQ/exec',
+      UPI_ID: 'paytm.s1q2q7c@pty',
+      STORE_NAME: 'GW Gaming Store',
+      WHATSAPP_NUMBER: '918450924466',
+
+      // Live prices matched from https://www.gwgaming.store/
+      CATALOG: {
+        'PUBG Mobile': [
+          { name: '60 UC', price: 120 },
+          { name: '325 UC', price: 560 },
+          { name: '660 UC', price: 1060 },
+          { name: '1,800 UC', price: 2550 },
+          { name: '3,850 UC', price: 4850 },
+          { name: '8,100 UC', price: 9650 },
+          { name: '16,200 UC', price: 19200 },
+          { name: '24,300 UC', price: 28600 }
+        ],
+        'PUBG Global WOW Token': [
+          { name: '60 Tokens', price: 140 },
+          { name: '325 Tokens', price: 600 },
+          { name: '660 Tokens', price: 1099 },
+          { name: '1,800 Tokens', price: 2600 },
+          { name: '3,850 Tokens', price: 4900 },
+          { name: '8,100 Tokens', price: 9850 }
+        ],
+        'PUBG KR UC': [
+          { name: '1–50 RP Unlock', price: 720 },
+          { name: '1–100 RP Unlock', price: 1150 },
+          { name: '190 UC', price: 390 },
+          { name: '380 UC', price: 750 },
+          { name: '660 UC', price: 1140 },
+          { name: '1,320 UC', price: 2200 },
+          { name: '1,800 UC', price: 2500 },
+          { name: '3,850 UC', price: 4650 },
+          { name: '8,100 UC', price: 8950 },
+          { name: '16,200 UC', price: 17800 },
+          { name: '24,300 UC', price: 26600 }
+        ],
+        'Free Fire & Free Fire MAX': [
+          { name: '100 Diamonds', price: 190 },
+          { name: '210 Diamonds', price: 340 },
+          { name: '530 Diamonds', price: 750 },
+          { name: '1,080 Diamonds', price: 1380 },
+          { name: '2,180 Diamonds', price: 2550 },
+          { name: '5,600 Diamonds', price: 5999 },
+          { name: '11,500 Diamonds', price: 11500 }
+        ]
+      },
+
+      GAME_SUBTITLES: {
+        'PUBG Mobile': 'Global UC · 5–15 min',
+        'PUBG Global WOW Token': 'WOW Tokens · Global',
+        'PUBG KR UC': 'KR Login · RP & UC',
+        'Free Fire & Free Fire MAX': 'Diamonds · Both editions'
+      },
+
+      GAME_NOTES: {
+        'PUBG KR UC': 'Login-based order: enter your Player ID / IGN here only. Never share your account password on this form — after submitting, confirm the secure process with support on WhatsApp.'
+      }
+    };
+    // =========================================================================
+
+    function formatInr(amount) {
+      return '₹' + Number(amount).toLocaleString('en-IN');
+    }
+
+    function normalizeKey(str) {
+      return String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    const gameNames = Object.keys(CONFIG.CATALOG);
+    let selectedGame = gameNames[0];
+    let selectedPack = CONFIG.CATALOG[selectedGame][0];
+    let isSubmitting = false;
+
+    const storeBrandText = document.getElementById('storeBrandText');
+    const storeYear = document.getElementById('storeYear');
+    const gamesGrid = document.getElementById('gamesGrid');
+    const packsGrid = document.getElementById('packsGrid');
+    const gameNoteEl = document.getElementById('gameNote');
+    const payAmountEl = document.getElementById('payAmount');
+    const upiIdTextEl = document.getElementById('upiIdText');
+    const copyUpiBtn = document.getElementById('copyUpiBtn');
+    const upiPayBtn = document.getElementById('upiPayBtn');
+    const orderSummaryEl = document.getElementById('orderSummary');
+    const qrContainer = document.getElementById('qrContainer');
+    const fallbackQr = document.getElementById('fallbackQr');
+    const qrFallbackText = document.getElementById('qrFallbackText');
+    const form = document.getElementById('gwOrderForm');
+    const gameIdInput = document.getElementById('gameId');
+    const utrInput = document.getElementById('utr');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusBox = document.getElementById('statusBox');
+
+    storeBrandText.textContent = CONFIG.STORE_NAME.toUpperCase();
+    upiIdTextEl.textContent = CONFIG.UPI_ID;
+    if (storeYear) storeYear.textContent = new Date().getFullYear();
+
+    // Support deep-link pre-selection from index.html (?game=...&pack=...&uid=...)
+    (function applyQueryParams() {
+      if (typeof URLSearchParams !== 'function' || typeof window.location === 'undefined') return;
+      const params = new URLSearchParams(window.location.search || '');
+      const reqGame = params.get('game');
+      const reqPack = params.get('pack');
+      const reqUid = params.get('uid');
+
+      if (reqGame) {
+        const gameMatch = gameNames.find((g) => normalizeKey(g) === normalizeKey(reqGame));
+        if (gameMatch) {
+          selectedGame = gameMatch;
+          selectedPack = CONFIG.CATALOG[selectedGame][0];
+        }
+      }
+
+      if (reqPack) {
+        const packMatch = CONFIG.CATALOG[selectedGame].find(
+          (p) => normalizeKey(p.name) === normalizeKey(reqPack)
+        );
+        if (packMatch) selectedPack = packMatch;
+      }
+
+      if (reqUid) {
+        gameIdInput.value = reqUid.trim();
+      }
+    })();
+
+    fallbackQr.addEventListener('error', () => {
+      fallbackQr.style.display = 'none';
+      if (qrContainer.querySelector('.qr-canvas-holder') === null) {
+        qrFallbackText.style.display = 'block';
+      }
+    });
+
+    utrInput.addEventListener('input', () => {
+      const cleaned = utrInput.value.replace(/\D/g, '').slice(0, 12);
+      if (utrInput.value !== cleaned) {
+        utrInput.value = cleaned;
+      }
+    });
+
+    function buildUpiUrl(amount) {
+      const params = new URLSearchParams({
+        pa: CONFIG.UPI_ID,
+        pn: CONFIG.STORE_NAME,
+        am: String(amount),
+        cu: 'INR',
+        tn: selectedGame + ' - ' + selectedPack.name
+      });
+      return 'upi://pay?' + params.toString().replace(/\+/g, '%20');
+    }
+
+    function showFallbackQr() {
+      const existing = qrContainer.querySelector('.qr-canvas-holder');
+      if (existing) existing.remove();
+
+      if (fallbackQr.complete && fallbackQr.naturalWidth > 0) {
+        fallbackQr.style.display = 'block';
+        qrFallbackText.style.display = 'none';
+      } else if (fallbackQr.complete && fallbackQr.naturalWidth === 0) {
+        fallbackQr.style.display = 'none';
+        qrFallbackText.style.display = 'block';
+      } else {
+        fallbackQr.style.display = 'block';
+        qrFallbackText.style.display = 'none';
+      }
+    }
+
+    function renderQr(upiUrl) {
+      if (typeof window.QRCode !== 'function') {
+        showFallbackQr();
+        return;
+      }
+      fallbackQr.style.display = 'none';
+      qrFallbackText.style.display = 'none';
+      const existing = qrContainer.querySelector('.qr-canvas-holder');
+      if (existing) existing.remove();
+
+      const holder = document.createElement('div');
+      holder.className = 'qr-canvas-holder';
+      qrContainer.appendChild(holder);
+
+      try {
+        new window.QRCode(holder, {
+          text: upiUrl,
+          width: 172,
+          height: 172,
+          colorDark: '#081322',
+          colorLight: '#ffffff',
+          correctLevel: window.QRCode.CorrectLevel.M
+        });
+      } catch {
+        holder.remove();
+        showFallbackQr();
+      }
+    }
+
+    function updateSummaryAndPayment() {
+      const amount = selectedPack.price;
+      const formattedAmount = formatInr(amount);
+      const upiUrl = buildUpiUrl(amount);
+      payAmountEl.textContent = formattedAmount;
+      orderSummaryEl.textContent = selectedGame + ' • ' + selectedPack.name + ' (' + formattedAmount + ')';
+      upiPayBtn.href = upiUrl;
+
+      const note = (CONFIG.GAME_NOTES && CONFIG.GAME_NOTES[selectedGame]) || '';
+      if (note) {
+        gameNoteEl.textContent = note;
+        gameNoteEl.className = 'game-note visible';
+      } else {
+        gameNoteEl.textContent = '';
+        gameNoteEl.className = 'game-note';
+      }
+
+      renderQr(upiUrl);
+    }
+
+    function renderGames() {
+      gamesGrid.innerHTML = '';
+      gameNames.forEach((game) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'game-btn' + (game === selectedGame ? ' active' : '');
+
+        const titleEl = document.createElement('span');
+        titleEl.textContent = game;
+        btn.appendChild(titleEl);
+
+        const sub = (CONFIG.GAME_SUBTITLES && CONFIG.GAME_SUBTITLES[game]) || '';
+        if (sub) {
+          const subEl = document.createElement('small');
+          subEl.textContent = sub;
+          btn.appendChild(subEl);
+        }
+
+        btn.addEventListener('click', () => {
+          selectedGame = game;
+          selectedPack = CONFIG.CATALOG[game][0];
+          renderGames();
+          renderPacks();
+          updateSummaryAndPayment();
+        });
+        gamesGrid.appendChild(btn);
+      });
+    }
+
+    function renderPacks() {
+      packsGrid.innerHTML = '';
+      CONFIG.CATALOG[selectedGame].forEach((pack) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pack-btn' + (pack === selectedPack ? ' active' : '');
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'pack-name';
+        nameEl.textContent = pack.name;
+
+        const priceEl = document.createElement('span');
+        priceEl.className = 'pack-price';
+        priceEl.textContent = formatInr(pack.price);
+
+        btn.appendChild(nameEl);
+        btn.appendChild(priceEl);
+        btn.addEventListener('click', () => {
+          selectedPack = pack;
+          renderPacks();
+          updateSummaryAndPayment();
+        });
+        packsGrid.appendChild(btn);
+      });
+    }
+
+    let copyResetTimer = null;
+    copyUpiBtn.addEventListener('click', async () => {
+      let copied = false;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(CONFIG.UPI_ID);
+          copied = true;
+        } catch {
+          copied = false;
+        }
+      }
+
+      if (!copied) {
+        const temp = document.createElement('textarea');
+        temp.value = CONFIG.UPI_ID;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          copied = false;
+        }
+        temp.remove();
+      }
+
+      copyUpiBtn.textContent = copied ? 'Copied!' : 'Copy manually';
+      if (copyResetTimer) clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(() => {
+        copyUpiBtn.textContent = 'Copy UPI ID';
+      }, 1500);
+    });
+
+    function showStatus(type, message) {
+      statusBox.className = 'status-box ' + type;
+      statusBox.textContent = message;
+    }
+
+    function saveLocalOrderHistory(orderId, gameId, formattedAmount) {
+      try {
+        const history = JSON.parse(localStorage.getItem('gwPurchaseHistory') || '[]');
+        history.unshift({
+          game: selectedGame,
+          playerId: gameId,
+          pack: selectedPack.name + ' (' + formattedAmount + ') • Order ID: ' + orderId,
+          createdAt: Date.now()
+        });
+        localStorage.setItem('gwPurchaseHistory', JSON.stringify(history.slice(0, 50)));
+      } catch {
+        // Ignore storage errors in private browsing
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isSubmitting) return;
+      statusBox.className = 'status-box';
+
+      const gameId = gameIdInput.value.trim();
+      const utr = utrInput.value.replace(/\D/g, '');
+      const contact = form.contact.value.trim();
+      const website = form.website.value;
+
+      if (!gameId) {
+        showStatus('err', 'कृपया अपना Game / Player ID डालें।');
+        gameIdInput.focus();
+        return;
+      }
+
+      if (!/^\d{12}$/.test(utr)) {
+        showStatus('err', 'कृपया सही 12-अंकों का UPI UTR नंबर डालें।');
+        utrInput.focus();
+        return;
+      }
+
+      if (!CONFIG.SCRIPT_URL || CONFIG.SCRIPT_URL === 'YOUR_WEB_APP_URL') {
+        showStatus('err', 'Setup बाकी है: checkout.html में SCRIPT_URL सेट करें।');
+        return;
+      }
+
+      const formattedAmount = formatInr(selectedPack.price);
+
+      isSubmitting = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting Order...';
+      showStatus('loading', 'ऑर्डर सबमिट हो रहा है, कृपया प्रतीक्षा करें...');
+
+      const payload = {
+        game: selectedGame,
+        pack: selectedPack.name,
+        gameId: gameId,
+        amount: formattedAmount,
+        utr: utr,
+        contact: contact,
+        website: website
+      };
+
+      try {
+        const res = await fetch(CONFIG.SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const rawText = await res.text();
+        let result;
+        try {
+          result = JSON.parse(rawText);
+        } catch {
+          throw new Error('Unexpected response from server. Check Web App deployment access.');
+        }
+
+        if (res.ok && result && result.ok) {
+          saveLocalOrderHistory(result.orderId, gameId, formattedAmount);
+          showStatus(
+            'ok',
+            '✅ ऑर्डर मिल गया! Order ID: ' + result.orderId + ' — पेमेंट वेरिफाई होते ही टॉप-अप भेज दिया जाएगा।'
+          );
+          form.reset();
+        } else {
+          showStatus('err', '❌ ' + ((result && result.error) || 'Order submit नहीं हो पाया।'));
+        }
+      } catch (err) {
+        showStatus('err', '❌ ' + (err && err.message && err.message.indexOf('Unexpected response') === 0
+          ? err.message
+          : 'Network error. कृपया थोड़ी देर बाद दोबारा कोशिश करें।'));
+      } finally {
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Order';
+      }
+    });
+
+    // Initialize UI
+    renderGames();
+    renderPacks();
+    updateSummaryAndPayment();
+    window.addEventListener('load', () => {
+      if (!qrContainer.querySelector('.qr-canvas-holder')) {
+        updateSummaryAndPayment();
+      }
+    });
+  </script>
+</body>
+
+</html>
