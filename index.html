@@ -134,6 +134,16 @@
   #topup-store .uid-entry input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #66d8ff20}
   #topup-store .uid-error{display:none;margin-top:8px;color:#ffb4a9;font-size:12px;line-height:1.4}
   #topup-store .uid-error.visible{display:block}
+  #topup-store .uid-input-row{display:flex;gap:8px;align-items:stretch}
+  #topup-store .uid-input-row input{flex:1;min-width:0}
+  #topup-store .uid-verify-btn{flex:0 0 auto;min-height:46px;padding:0 14px;border:1px solid var(--gold);border-radius:10px;background:#ffc85a1c;color:var(--gold);font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;transition:background .15s,opacity .15s}
+  #topup-store .uid-verify-btn:hover{background:#ffc85a30}
+  #topup-store .uid-verify-btn:disabled{opacity:.6;cursor:not-allowed}
+  #topup-store .uid-lookup-status{display:none;margin-top:9px;padding:9px 11px;border-radius:9px;font-size:12px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+  #topup-store .uid-lookup-status.loading{display:block;border:1px solid #66d8ff44;background:#66d8ff14;color:#d2f1ff}
+  #topup-store .uid-lookup-status.ok{display:block;border:1px solid #68e0a266;background:#68e0a21a;color:#d6fce8}
+  #topup-store .uid-lookup-status.warn{display:block;border:1px solid #ffc85a55;background:#ffc85a14;color:#ffe6ad}
+  #topup-store .uid-lookup-status.err{display:block;border:1px solid #ff9f9455;background:#ff9f9414;color:#ffd3ce}
   #topup-store .uc-packs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
   #topup-store .uc-pack{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:11px;border:1px solid var(--line);border-radius:11px;background:#ffffff08;color:var(--text);text-decoration:none}
   #topup-store .uc-pack:hover{border-color:var(--gold);background:#ffc85a12}
@@ -799,6 +809,7 @@
   if(!root||root.getAttribute("data-gw-store-ready")==="true")return;
   root.setAttribute("data-gw-store-ready","true");
   var whatsappNumber = "918450924466";
+  var lookupScriptUrl = "https://script.google.com/macros/s/AKfycbzaS7qQow82KhZTNocP0ex-J71t38cxhTfbdMi2xHEDvxTV-YtyuGkGna6AJiI9x4LgyQ/exec";
   root.querySelectorAll(".order-link").forEach(function(link){
     var paymentLink=link.getAttribute("data-payment-link");
     if(paymentLink){link.href=paymentLink;link.target="_blank";link.rel="noopener noreferrer";return;}
@@ -807,16 +818,87 @@
     link.target="_blank";link.rel="noopener noreferrer";
   });
   root.querySelectorAll(".game-card[data-player-order]").forEach(function(card){
-    var playerInput=card.querySelector(".uid-entry input"),playerError=card.querySelector(".uid-error"),continueButton=card.querySelector(".player-continue"),selectedPack=null;
+    var playerInput=card.querySelector(".uid-entry input"),playerError=card.querySelector(".uid-error"),continueButton=card.querySelector(".player-continue"),selectedPack=null,verifiedName="",lookupBusy=false;
     if(!playerInput||!continueButton)return;
+    var verifyBtn=document.createElement("button");
+    verifyBtn.type="button";
+    verifyBtn.className="uid-verify-btn";
+    verifyBtn.textContent="Verify ID";
+    var inputRow=document.createElement("div");
+    inputRow.className="uid-input-row";
+    playerInput.parentNode.insertBefore(inputRow,playerInput);
+    inputRow.appendChild(playerInput);
+    inputRow.appendChild(verifyBtn);
+    var lookupStatus=document.createElement("div");
+    lookupStatus.className="uid-lookup-status";
+    lookupStatus.setAttribute("aria-live","polite");
+    inputRow.parentNode.insertBefore(lookupStatus,playerError||inputRow.nextSibling);
+    function updateContinueHref(){
+      if(!selectedPack)return;
+      var playerId=playerInput.value.trim();
+      var gameTitle=card.querySelector("h3")?card.querySelector("h3").textContent.trim():"PUBG Mobile";
+      var packLabel=selectedPack.querySelector("b")?selectedPack.querySelector("b").textContent.replace(/[^\x20-\x7E\u2013]/g,"").trim():selectedPack.textContent.trim();
+      var checkoutParams=new URLSearchParams({
+        game:gameTitle,
+        pack:packLabel,
+        uid:playerId
+      });
+      if(verifiedName)checkoutParams.set("pname",verifiedName);
+      continueButton.href="checkout.html?"+checkoutParams.toString();
+    }
+    function setLookupStatus(cls,msg){
+      lookupStatus.className="uid-lookup-status"+(cls?" "+cls:"");
+      lookupStatus.textContent=msg||"";
+    }
     function clearSelection(){
       selectedPack=null;
       card.querySelectorAll(".uc-pack.selected").forEach(function(pack){pack.classList.remove("selected");});
       continueButton.hidden=true;
       continueButton.href="#";
     }
+    verifyBtn.addEventListener("click",function(){
+      if(lookupBusy)return;
+      var playerId=playerInput.value.trim();
+      if(!/^\d{5,15}$/.test(playerId)){
+        if(playerError){playerError.textContent=playerId?"Please enter a valid ID using digits only (5–15 digits).":"Enter your Player ID first.";playerError.classList.add("visible");}
+        setLookupStatus("","");
+        playerInput.focus();
+        return;
+      }
+      if(playerError)playerError.classList.remove("visible");
+      var gameTitle=card.querySelector("h3")?card.querySelector("h3").textContent.trim():"PUBG Mobile";
+      lookupBusy=true;
+      verifyBtn.disabled=true;
+      verifyBtn.textContent="Checking...";
+      verifiedName="";
+      updateContinueHref();
+      setLookupStatus("loading","Checking player name...");
+      var url=lookupScriptUrl+"?action=lookup&game="+encodeURIComponent(gameTitle)+"&uid="+encodeURIComponent(playerId);
+      fetch(url).then(function(res){return res.text();}).then(function(txt){
+        var data=null;
+        try{data=JSON.parse(txt);}catch(e){data=null;}
+        if(data&&data.ok&&data.name){
+          verifiedName=String(data.name);
+          var banNote=data.isBan?" (⚠️ Account flagged as banned)":"";
+          setLookupStatus(data.isBan?"err":"ok","✓ Player Name: "+verifiedName+banNote);
+        }else if(data&&data.notFound){
+          setLookupStatus("err","Player ID not found. Please double-check your UID.");
+        }else{
+          setLookupStatus("warn",(data&&data.error)||"Could not auto-verify name. Double-check your UID and continue.");
+        }
+        updateContinueHref();
+      }).catch(function(){
+        setLookupStatus("warn","Could not auto-verify name right now. You can still continue normally.");
+      }).finally(function(){
+        lookupBusy=false;
+        verifyBtn.disabled=false;
+        verifyBtn.textContent="Verify ID";
+      });
+    });
     playerInput.addEventListener("input",function(){
       if(playerError)playerError.classList.remove("visible");
+      verifiedName="";
+      setLookupStatus("","");
       clearSelection();
     });
     card.querySelector(".uc-packs").addEventListener("click",function(event){
@@ -832,14 +914,7 @@
       selectedPack=pack;
       card.querySelectorAll(".uc-pack.selected").forEach(function(item){item.classList.remove("selected");});
       pack.classList.add("selected");
-      var gameTitle=card.querySelector("h3")?card.querySelector("h3").textContent.trim():"PUBG Mobile";
-      var packLabel=pack.querySelector("b")?pack.querySelector("b").textContent.replace(/[^\x20-\x7E\u2013]/g,"").trim():pack.textContent.trim();
-      var checkoutParams=new URLSearchParams({
-        game:gameTitle,
-        pack:packLabel,
-        uid:playerId
-      });
-      continueButton.href="checkout.html?"+checkoutParams.toString();
+      updateContinueHref();
       continueButton.removeAttribute("target");
       continueButton.textContent="Continue to UPI Checkout";
       continueButton.hidden=false;

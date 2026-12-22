@@ -647,6 +647,81 @@
       display: none !important;
     }
 
+    .uid-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .uid-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-verify {
+      flex: 0 0 auto;
+      min-height: 46px;
+      padding: 0 14px;
+      border: 1px solid var(--gold);
+      border-radius: 11px;
+      background: #ffc85a1c;
+      color: var(--gold);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn-verify:hover {
+      background: #ffc85a30;
+    }
+
+    .btn-verify:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .lookup-status {
+      display: none;
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .lookup-status.loading {
+      display: block;
+      border: 1px solid #66d8ff44;
+      background: #66d8ff14;
+      color: #d2f1ff;
+    }
+
+    .lookup-status.ok {
+      display: block;
+      border: 1px solid #68e0a266;
+      background: #68e0a21a;
+      color: #d6fce8;
+    }
+
+    .lookup-status.warn {
+      display: block;
+      border: 1px solid #ffc85a55;
+      background: #ffc85a14;
+      color: #ffe6ad;
+    }
+
+    .lookup-status.err {
+      display: block;
+      border: 1px solid #ff9f9455;
+      background: #ff9f9414;
+      color: #ffd3ce;
+    }
+
     @media (max-width: 420px) {
       .topbar {
         padding: 11px 13px;
@@ -800,6 +875,10 @@
             <small>Player ID / UID</small>
             <strong id="expressUid">-</strong>
           </div>
+          <div class="express-item" id="expressNameWrap" style="display:none;">
+            <small>Verified Player Name</small>
+            <strong id="expressName" style="color:var(--green);">-</strong>
+          </div>
         </div>
       </section>
 
@@ -821,8 +900,12 @@
           <div class="step-title"><span class="step-num" id="stepPlayerNum">3</span> Player Details</div>
           <div class="field" id="playerIdField">
             <label for="gameId">Game / Player ID *</label>
-            <input type="text" id="gameId" name="gameId" autocomplete="off"
-              placeholder="Enter your exact Player ID / UID" required />
+            <div class="uid-row">
+              <input type="text" id="gameId" name="gameId" autocomplete="off"
+                placeholder="Enter your exact Player ID / UID" required />
+              <button type="button" class="btn-verify" id="verifyIdBtn">Verify ID</button>
+            </div>
+            <div class="lookup-status" id="lookupStatus" aria-live="polite"></div>
           </div>
           <div class="field">
             <label for="contact">WhatsApp / Telegram Number (optional)</label>
@@ -996,6 +1079,10 @@
     const expressPrice = document.getElementById('expressPrice');
     const expressUidWrap = document.getElementById('expressUidWrap');
     const expressUid = document.getElementById('expressUid');
+    const expressNameWrap = document.getElementById('expressNameWrap');
+    const expressName = document.getElementById('expressName');
+    const verifyIdBtn = document.getElementById('verifyIdBtn');
+    const lookupStatusEl = document.getElementById('lookupStatus');
     const changeOrderBtn = document.getElementById('changeOrderBtn');
     const stepGameCard = document.getElementById('stepGameCard');
     const stepPackCard = document.getElementById('stepPackCard');
@@ -1023,6 +1110,36 @@
 
     let isExpressMode = false;
     let hasPrefilledUid = false;
+    let verifiedPlayerName = '';
+    let isLookingUp = false;
+
+    function supportsPlayerLookup(gameName) {
+      const k = normalizeKey(gameName);
+      if (k.indexOf('pubgkr') !== -1) return false;
+      return k.indexOf('pubg') !== -1 || k.indexOf('freefire') !== -1 || k.indexOf('deltaforce') !== -1;
+    }
+
+    function setLookupStatus(type, msg) {
+      if (!lookupStatusEl) return;
+      lookupStatusEl.className = 'lookup-status' + (type ? ' ' + type : '');
+      lookupStatusEl.textContent = msg || '';
+    }
+
+    function updateExpressNameUI() {
+      if (!expressNameWrap || !expressName) return;
+      if (verifiedPlayerName) {
+        expressName.textContent = '✓ ' + verifiedPlayerName;
+        expressNameWrap.style.display = '';
+      } else {
+        expressName.textContent = '-';
+        expressNameWrap.style.display = 'none';
+      }
+    }
+
+    function updateVerifyBtnVisibility() {
+      if (!verifyIdBtn) return;
+      verifyIdBtn.style.display = supportsPlayerLookup(selectedGame) ? '' : 'none';
+    }
 
     storeBrandText.textContent = CONFIG.STORE_NAME.toUpperCase();
     upiIdTextEl.textContent = CONFIG.UPI_ID;
@@ -1083,6 +1200,7 @@
       const reqGame = params.get('game');
       const reqPack = params.get('pack');
       const reqUid = params.get('uid');
+      const reqName = params.get('pname');
       let matchedGame = false;
       let matchedPack = false;
 
@@ -1110,9 +1228,64 @@
         hasPrefilledUid = true;
       }
 
+      if (reqName && reqName.trim()) {
+        verifiedPlayerName = reqName.trim();
+      }
+
       isExpressMode = matchedGame && matchedPack;
       applyModeUI();
+      updateExpressNameUI();
+      updateVerifyBtnVisibility();
     })();
+
+    if (gameIdInput) {
+      gameIdInput.addEventListener('input', () => {
+        verifiedPlayerName = '';
+        updateExpressNameUI();
+        setLookupStatus('', '');
+      });
+    }
+
+    if (verifyIdBtn) {
+      verifyIdBtn.addEventListener('click', async () => {
+        if (isLookingUp) return;
+        const uid = gameIdInput.value.trim();
+        if (!/^\d{5,15}$/.test(uid)) {
+          setLookupStatus('err', 'Enter a valid numeric Player ID (5–15 digits).');
+          gameIdInput.focus();
+          return;
+        }
+        isLookingUp = true;
+        verifyIdBtn.disabled = true;
+        verifyIdBtn.textContent = 'Checking...';
+        verifiedPlayerName = '';
+        updateExpressNameUI();
+        setLookupStatus('loading', 'Checking player name...');
+        try {
+          const url = CONFIG.SCRIPT_URL + '?action=lookup&game=' + encodeURIComponent(selectedGame) + '&uid=' + encodeURIComponent(uid);
+          const res = await fetch(url);
+          const raw = await res.text();
+          let data = null;
+          try { data = JSON.parse(raw); } catch { data = null; }
+          if (data && data.ok && data.name) {
+            verifiedPlayerName = String(data.name);
+            updateExpressNameUI();
+            const banNote = data.isBan ? ' (⚠️ Account flagged as banned)' : '';
+            setLookupStatus(data.isBan ? 'err' : 'ok', '✓ Player Name: ' + verifiedPlayerName + banNote);
+          } else if (data && data.notFound) {
+            setLookupStatus('err', 'Player ID not found. Please double-check your UID.');
+          } else {
+            setLookupStatus('warn', (data && data.error) || 'Could not auto-verify name. Double-check your UID and continue.');
+          }
+        } catch {
+          setLookupStatus('warn', 'Could not auto-verify name right now. You can still submit your order.');
+        } finally {
+          isLookingUp = false;
+          verifyIdBtn.disabled = false;
+          verifyIdBtn.textContent = 'Verify ID';
+        }
+      });
+    }
 
     fallbackQr.addEventListener('error', () => {
       fallbackQr.style.display = 'none';
@@ -1229,6 +1402,10 @@
         btn.addEventListener('click', () => {
           selectedGame = game;
           selectedPack = CONFIG.CATALOG[game][0];
+          verifiedPlayerName = '';
+          updateExpressNameUI();
+          setLookupStatus('', '');
+          updateVerifyBtnVisibility();
           renderGames();
           renderPacks();
           updateSummaryAndPayment();
@@ -1356,6 +1533,7 @@
         game: selectedGame,
         pack: selectedPack.name,
         gameId: gameId,
+        playerName: verifiedPlayerName,
         amount: formattedAmount,
         utr: utr,
         contact: contact,
