@@ -90,8 +90,8 @@
   #topup-store .product-tile.tile-ff{background-image:linear-gradient(0deg,#160e16f5 0%,#160e16aa 55%,#160e1632 100%),url('https://staticg.sportskeeda.com/editor/2021/10/7c2d1-16344440832887-1920.jpg');background-position:center;background-size:cover}
   #topup-store .product-tile.tile-delta{background-image:linear-gradient(0deg,#0c1718f5 0%,#0c1718aa 55%,#0c171832 100%),url('https://images.steamusercontent.com/ugc/12106207199950981833/6EE8C3C0A516C5D819982AE1BBF35789FD7A683B/?ima=fit&amp;imcolor=%23000000&amp;impolicy=Letterbox&amp;imw=1024&amp;letterbox=false');background-position:center;background-size:cover}
   #topup-store .product-tile.tile-coc{background-image:linear-gradient(0deg,#111c11f5 0%,#111c11aa 55%,#111c1132 100%),url('https://ingame.support.supercell.com/images/_sidebarLandscape/CC-Carousel-750x424.png?v=1771840370');background-position:center;background-size:cover}
-  #topup-store .product-tile.tile-blood{background:radial-gradient(circle at 85% 20%,#7f1d1d99 0,transparent 48%),linear-gradient(145deg,#2a1015,#09111f)}
-  #topup-store .product-tile.tile-arena{background:radial-gradient(circle at 85% 20%,#92400e88 0,transparent 48%),linear-gradient(145deg,#241d12,#09121e)}
+  #topup-store .product-tile.tile-blood{background-image:linear-gradient(0deg,#1a0a0ef2 0%,#1a0a0ea8 55%,#1a0a0e32 100%),url('assets/blood-strike-bg.jpg');background-position:center;background-size:cover}
+  #topup-store .product-tile.tile-arena{background-image:linear-gradient(0deg,#17130cf2 0%,#17130ca8 55%,#17130c32 100%),url('assets/arena-breakout-bg.jpg');background-position:center;background-size:cover}
   #topup-store .product-tile.featured{border-color:#ffc85a77;box-shadow:inset 0 0 0 1px #ffc85a22,0 12px 28px #0005}
   #topup-store .product-tile-logo{display:grid;place-items:center;width:82px;height:70px;min-width:0;overflow:hidden;padding:5px;border:0;border-radius:12px;background:transparent;box-shadow:none}
   #topup-store .product-tile-logo img{display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;border-radius:9px;mix-blend-mode:normal;filter:drop-shadow(0 3px 5px #000b) contrast(1.06) saturate(1.08)}
@@ -111,8 +111,8 @@
   #topup-store #product-detail .game-card.card-ff{background-image:linear-gradient(90deg,#160e16f2,#160e16df),url('https://staticg.sportskeeda.com/editor/2021/10/7c2d1-16344440832887-1920.jpg');background-position:center;background-size:cover}
   #topup-store #product-detail .game-card.card-delta{background-image:linear-gradient(90deg,#0c1718f2,#0c1718df),url('https://images.steamusercontent.com/ugc/12106207199950981833/6EE8C3C0A516C5D819982AE1BBF35789FD7A683B/?ima=fit&amp;imcolor=%23000000&amp;impolicy=Letterbox&amp;imw=1024&amp;letterbox=false');background-position:center;background-size:cover}
   #topup-store #product-detail .game-card.card-coc{background-image:linear-gradient(90deg,#111c11f2,#111c11df),url('https://ingame.support.supercell.com/images/_sidebarLandscape/CC-Carousel-750x424.png?v=1771840370');background-position:center;background-size:cover}
-  #topup-store #product-detail .game-card.card-blood{background:radial-gradient(circle at 95% 0%,#7f1d1d88 0,transparent 48%),linear-gradient(155deg,#2a1015,#0b1322 82%)}
-  #topup-store #product-detail .game-card.card-arena{background:radial-gradient(circle at 95% 0%,#92400e77 0,transparent 48%),linear-gradient(155deg,#241d12,#0b1322 82%)}
+  #topup-store #product-detail .game-card.card-blood{background-image:linear-gradient(90deg,#1a0a0ef2,#1a0a0ed4),url('assets/blood-strike-bg.jpg');background-position:center;background-size:cover}
+  #topup-store #product-detail .game-card.card-arena{background-image:linear-gradient(90deg,#17130cf2,#17130cd4),url('assets/arena-breakout-bg.jpg');background-position:center;background-size:cover}
   #topup-store .game-card{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 100% 0%,#24466b77,transparent 45%),linear-gradient(155deg,#14263d,#0b1728 82%);border:1px solid #ffffff20;border-radius:20px;padding:20px;display:flex;flex-direction:column;min-height:320px;box-shadow:0 12px 28px #0002;transition:transform .2s,border-color .2s,box-shadow .2s}
   #topup-store .game-card:before{content:"";position:absolute;z-index:-1;width:190px;height:190px;right:-82px;top:-94px;border:1px solid #ffffff10;border-radius:50%;box-shadow:0 0 0 18px #ffffff05,0 0 0 38px #ffffff03}
   #topup-store .game-card:hover{transform:translateY(-4px);border-color:#ffffff40;box-shadow:0 18px 36px #0004}
@@ -619,6 +619,51 @@
     #topup-store .showcase-track { transition:none !important; }
   }
 
+  /* Pro rounded-square full-bleed game icons (removes checkerboard boxes) */
+  #topup-store .product-tile-logo,
+  #topup-store .game-logo,
+  #topup-store .showcase-mark {
+    position:relative;
+    padding:0 !important;
+    overflow:hidden;
+    border:1px solid #ffffff38 !important;
+    border-radius:16px !important;
+    background:#0c1a2e !important;
+    box-shadow:0 8px 20px #0009 !important;
+  }
+  #topup-store .product-tile-logo img,
+  #topup-store .game-logo img,
+  #topup-store .showcase-mark img {
+    display:block;
+    width:100% !important;
+    height:100% !important;
+    object-fit:cover !important;
+    border-radius:15px !important;
+    filter:none !important;
+  }
+  #topup-store .icon-badge {
+    position:absolute;
+    right:5px;
+    bottom:5px;
+    padding:2px 6px;
+    border-radius:6px;
+    font-size:9px;
+    font-weight:900;
+    letter-spacing:.5px;
+    line-height:1.2;
+    color:#0b1322;
+    background:#ffc85a;
+    border:1px solid #ffffffaa;
+    box-shadow:0 2px 6px #000b;
+    pointer-events:none;
+    text-transform:uppercase;
+  }
+  #topup-store .icon-badge.kr { background:#ff6b6b; color:#fff; }
+  #topup-store .icon-badge.vn { background:#38bdf8; color:#061322; }
+  #topup-store .icon-badge.tw { background:#a78bfa; color:#fff; }
+  #topup-store .icon-badge.wow { background:#fbbf24; color:#111827; }
+  #topup-store .icon-badge.new { background:#68e0a2; color:#052012; }
+
 </style>
 
 <div id="topup-store">
@@ -644,9 +689,9 @@
     <div id="home-view" class="home-view">
     <section class="showcase" aria-label="Featured game top-ups">
       <div class="showcase-window"><div class="showcase-track">
-        <article class="showcase-slide pubg"><div class="showcase-copy"><small>GLOBAL UC · QUICK ORDER</small><h2>PUBG Mobile UC</h2><p>Choose your UC pack and send your player details on WhatsApp.</p></div><div class="showcase-mark"><img src="https://www.citypng.com/public/uploads/preview/hd-player-unknown-battlegrounds-black-mobile-logo-701751694790561ujmtc6dwxl.png?v=2026020600" alt="PUBG Mobile"></div></article>
-        <article class="showcase-slide ff"><div class="showcase-copy"><small>FREE FIRE + FREE FIRE MAX</small><h2>Free Fire Diamonds</h2><p>One clear diamond price list for both editions. Choose a pack to order.</p></div><div class="showcase-mark"><img src="https://www.citypng.com/public/uploads/preview/official-free-fire-battlegrounds-logo-701751694791335un11hpdefy.png" alt="Free Fire"></div></article>
-        <article class="showcase-slide delta"><div class="showcase-copy"><small>COINS · TOP-UP AVAILABLE</small><h2>Delta Force</h2><p>Explore available Delta Coin packs and message us to confirm your order.</p></div><div class="showcase-mark"><img src="https://city-png.b-cdn.net/thumbnail/thumbnail_public/temp/original-delta-force-gameplay-logo-sign-hd-png-701751715709024tcufomttoy.webp?v=2026031802" alt="Delta Force"></div></article>
+        <article class="showcase-slide pubg"><div class="showcase-copy"><small>GLOBAL UC · QUICK ORDER</small><h2>PUBG Mobile UC</h2><p>Choose your UC pack and send your player details on WhatsApp.</p></div><div class="showcase-mark"><img src="assets/pubg-icon.jpg" alt="PUBG Mobile"></div></article>
+        <article class="showcase-slide ff"><div class="showcase-copy"><small>FREE FIRE + FREE FIRE MAX</small><h2>Free Fire Diamonds</h2><p>One clear diamond price list for both editions. Choose a pack to order.</p></div><div class="showcase-mark"><img src="assets/ff-icon.jpg" alt="Free Fire"></div></article>
+        <article class="showcase-slide delta"><div class="showcase-copy"><small>COINS · TOP-UP AVAILABLE</small><h2>Delta Force</h2><p>Explore available Delta Coin packs and message us to confirm your order.</p></div><div class="showcase-mark"><img src="assets/delta-icon.jpg" alt="Delta Force"></div></article>
       </div><div class="showcase-controls"><button class="showcase-arrow" type="button" aria-label="Previous banner">‹</button><div class="showcase-dots"><button class="showcase-dot" type="button" aria-label="Show PUBG Mobile banner"></button><button class="showcase-dot" type="button" aria-label="Show Free Fire banner"></button><button class="showcase-dot" type="button" aria-label="Show Delta Force banner"></button></div><button class="showcase-arrow" type="button" aria-label="Next banner">›</button></div></div>
     </section>
     <section class="hero">
@@ -668,7 +713,7 @@
       <div class="section-head"><div><h2>Choose your game</h2><p>Message us for available packs and today’s prices.</p></div></div>
       <div class="product-picker" id="product-picker" aria-label="Select a game to view packs"></div>
       <div class="catalog product-source" id="product-source">
-        <article class="game-card featured" id="pubg-uc-packs" data-player-order="PUBG Mobile Player UID"><div class="game-top"><div class="game-logo"><img src="https://www.citypng.com/public/uploads/preview/hd-player-unknown-battlegrounds-black-mobile-logo-701751694790561ujmtc6dwxl.png?v=2026020600" alt="PUBG Mobile logo" loading="lazy"></div><div><h3>PUBG Mobile</h3><span class="kind">UC top-up · Global version</span></div></div><p>Enter your Player UID first, then choose a UC pack to continue to UPI Checkout with your details pre-filled.</p><details class="uc-purchase"><summary class="btn btn-primary">Purchase PUBG UC</summary><div class="uid-entry"><label for="pubg-player-uid">Enter your PUBG Mobile Player UID</label><p>Find your UID in your in-game profile. Only your UID is needed; never share your password.</p><input id="pubg-player-uid" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Enter UID number" aria-describedby="pubg-uid-error"><div class="uid-error" id="pubg-uid-error" aria-live="polite">Enter a valid UID using 5–15 digits before selecting a pack.</div></div><div class="uc-packs">
+        <article class="game-card featured" id="pubg-uc-packs" data-player-order="PUBG Mobile Player UID"><div class="game-top"><div class="game-logo"><img src="assets/pubg-icon.jpg" alt="PUBG Mobile logo" loading="lazy"><span class="icon-badge">GL</span></div><div><h3>PUBG Mobile</h3><span class="kind">UC top-up · Global version</span></div></div><p>Enter your Player UID first, then choose a UC pack to continue to UPI Checkout with your details pre-filled.</p><details class="uc-purchase"><summary class="btn btn-primary">Purchase PUBG UC</summary><div class="uid-entry"><label for="pubg-player-uid">Enter your PUBG Mobile Player UID</label><p>Find your UID in your in-game profile. Only your UID is needed; never share your password.</p><input id="pubg-player-uid" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Enter UID number" aria-describedby="pubg-uid-error"><div class="uid-error" id="pubg-uid-error" aria-live="polite">Enter a valid UID using 5–15 digits before selecting a pack.</div></div><div class="uc-packs">
           <a class="uc-pack order-link" data-game="PUBG Mobile Global UC — 60 UC for ₹120" href="#contact"><b>60 UC</b><span>₹120</span></a>
           <a class="uc-pack order-link" data-game="PUBG Mobile Global UC — 325 UC for ₹560" href="#contact"><b>325 UC</b><span>₹560</span></a>
           <a class="uc-pack order-link" data-game="PUBG Mobile Global UC — 660 UC for ₹1,060" href="#contact"><b>660 UC</b><span>₹1,060</span></a>
@@ -678,7 +723,7 @@
           <a class="uc-pack order-link" data-game="PUBG Mobile Global UC — 16,200 UC for ₹19,200" href="#contact"><b>16,200 UC</b><span>₹19,200</span></a>
           <a class="uc-pack order-link" data-game="PUBG Mobile Global UC — 24,300 UC for ₹28,600" href="#contact"><b>24,300 UC</b><span>₹28,600</span></a>
         </div><a class="btn btn-primary pubg-continue player-continue" id="pubg-continue" href="#" target="_blank" rel="noopener noreferrer" hidden>Continue to Purchase</a><div class="delivery-note"><b>Delivery:</b> Get UC within 5–15 minutes after payment. PUBG Mobile Global version UC.<br>For more details, contact our WhatsApp helpline.</div></details></article>
-        <article class="game-card" data-player-order="PUBG Mobile Player UID"><div class="game-top"><div class="game-logo"><img src="https://www.citypng.com/public/uploads/preview/hd-player-unknown-battlegrounds-black-mobile-logo-701751694790561ujmtc6dwxl.png?v=2026020600" alt="PUBG Mobile logo" loading="lazy"></div><div><h3>PUBG Global WOW Token</h3><span class="kind">WOW Tokens · Global</span></div></div><p>Enter your Player UID, choose a WOW Token pack, then continue to UPI Checkout.</p><details class="uc-purchase"><summary class="btn btn-primary">View WOW Token packs</summary><div class="uid-entry"><label>Enter your PUBG Mobile Player UID</label><p>Find your UID in your in-game profile. Never share your password.</p><input class="player-id-input" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Enter UID number"><div class="uid-error" aria-live="polite">Enter a valid UID using 5–15 digits.</div></div><div class="uc-packs">
+        <article class="game-card" data-player-order="PUBG Mobile Player UID"><div class="game-top"><div class="game-logo"><img src="assets/pubg-wow-icon.jpg" alt="PUBG WOW Token logo" loading="lazy"><span class="icon-badge wow">WOW</span></div><div><h3>PUBG Global WOW Token</h3><span class="kind">WOW Tokens · Global</span></div></div><p>Enter your Player UID, choose a WOW Token pack, then continue to UPI Checkout.</p><details class="uc-purchase"><summary class="btn btn-primary">View WOW Token packs</summary><div class="uid-entry"><label>Enter your PUBG Mobile Player UID</label><p>Find your UID in your in-game profile. Never share your password.</p><input class="player-id-input" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Enter UID number"><div class="uid-error" aria-live="polite">Enter a valid UID using 5–15 digits.</div></div><div class="uc-packs">
           <a class="uc-pack order-link" data-game="PUBG Global WOW Token — 60 Tokens for ₹140" href="#contact"><b>60 Tokens</b><span>₹140</span></a>
           <a class="uc-pack order-link" data-game="PUBG Global WOW Token — 325 Tokens for ₹600" href="#contact"><b>325 Tokens</b><span>₹600</span></a>
           <a class="uc-pack order-link" data-game="PUBG Global WOW Token — 660 Tokens for ₹1,099" href="#contact"><b>660 Tokens</b><span>₹1,099</span></a>
@@ -686,7 +731,7 @@
           <a class="uc-pack order-link" data-game="PUBG Global WOW Token — 3,850 Tokens for ₹4,900" href="#contact"><b>3,850 Tokens</b><span>₹4,900</span></a>
           <a class="uc-pack order-link" data-game="PUBG Global WOW Token — 8,100 Tokens for ₹9,850" href="#contact"><b>8,100 Tokens</b><span>₹9,850</span></a>
         </div><a class="btn btn-primary pubg-continue player-continue" href="#" target="_blank" rel="noopener noreferrer" hidden>Continue to Purchase</a><div class="delivery-note"><b>Delivery:</b> Get your top-up within 5–15 minutes after payment. Please confirm the pack and player details before paying.</div></details></article>
-        <article class="game-card"><div class="game-top"><div class="game-logo"><img src="https://www.citypng.com/public/uploads/preview/hd-player-unknown-battlegrounds-black-mobile-logo-701751694790561ujmtc6dwxl.png?v=2026020600" alt="PUBG Mobile logo" loading="lazy"></div><div><h3>PUBG KR UC</h3><span class="kind">PUBG KR Login · Instant Loading</span></div></div><p>Login-based Korean PUBG packs. Select a pack to go to UPI checkout, and confirm delivery instructions with support after paying.</p><details class="uc-purchase"><summary class="btn btn-primary">View KR PUBG packs</summary><div class="uc-packs">
+        <article class="game-card"><div class="game-top"><div class="game-logo"><img src="assets/pubg-icon.jpg" alt="PUBG KR UC logo" loading="lazy"><span class="icon-badge kr">KR</span></div><div><h3>PUBG KR UC</h3><span class="kind">PUBG KR Login · Instant Loading</span></div></div><p>Login-based Korean PUBG packs. Select a pack to go to UPI checkout, and confirm delivery instructions with support after paying.</p><details class="uc-purchase"><summary class="btn btn-primary">View KR PUBG packs</summary><div class="uc-packs">
           <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="1–50 RP Unlock" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=1%E2%80%9350%20RP%20Unlock"><b>1–50 RP Unlock</b><span>₹740</span></a>
           <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="1–100 RP Unlock" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=1%E2%80%93100%20RP%20Unlock"><b>1–100 RP Unlock</b><span>₹1,150</span></a>
           <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="190 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=190%20UC"><b>190 UC</b><span>₹390</span></a>
@@ -700,7 +745,7 @@
           <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="16,600 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=16%2C600%20UC"><b>16,600 UC</b><span>₹19,500</span></a>
           <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="24,900 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=24%2C900%20UC"><b>24,900 UC</b><span>₹28,500</span></a>
         </div><div class="delivery-note"><b>Instant Loading:</b> 100% safe &amp; legit purchase. Login-based orders need extra coordination — confirm the secure process directly with support; never send your account password in an open message.</div></details></article>
-        <article class="game-card" data-player-order="Free Fire Player ID"><div class="game-top"><div class="game-logo"><img src="https://www.citypng.com/public/uploads/preview/official-free-fire-battlegrounds-logo-701751694791335un11hpdefy.png" alt="Free Fire logo" loading="lazy"></div><div><h3>Free Fire &amp; Free Fire MAX</h3><span class="kind">Servers: IN, VN, TW · Same price</span></div></div><p>Enter your Player ID, choose a pack, then continue to UPI Checkout. Applies to both editions (IN, VN, TW).</p><details class="uc-purchase"><summary class="btn btn-primary">View Free Fire packs</summary><div class="uid-entry"><label>Enter your Free Fire Player ID</label><p>Find your Player ID in your game profile. Never share your password.</p><input class="player-id-input" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Enter Player ID"><div class="uid-error" aria-live="polite">Enter a valid Player ID using 5–15 digits.</div></div><div class="uc-packs">
+        <article class="game-card" data-player-order="Free Fire Player ID"><div class="game-top"><div class="game-logo"><img src="assets/ff-icon.jpg" alt="Free Fire logo" loading="lazy"></div><div><h3>Free Fire &amp; Free Fire MAX</h3><span class="kind">Servers: IN, VN, TW · Same price</span></div></div><p>Enter your Player ID, choose a pack, then continue to UPI Checkout. Applies to both editions (IN, VN, TW).</p><details class="uc-purchase"><summary class="btn btn-primary">View Free Fire packs</summary><div class="uid-entry"><label>Enter your Free Fire Player ID</label><p>Find your Player ID in your game profile. Never share your password.</p><input class="player-id-input" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Enter Player ID"><div class="uid-error" aria-live="polite">Enter a valid Player ID using 5–15 digits.</div></div><div class="uc-packs">
           <a class="uc-pack order-link" data-game="Free Fire / Free Fire MAX — 100 Diamonds for ₹180" href="#contact"><b>100 Diamonds 💎</b><span>₹180</span></a>
           <a class="uc-pack order-link" data-game="Free Fire / Free Fire MAX — 210 Diamonds for ₹340" href="#contact"><b>210 Diamonds 💎</b><span>₹340</span></a>
           <a class="uc-pack order-link" data-game="Free Fire / Free Fire MAX — 530 Diamonds for ₹799" href="#contact"><b>530 Diamonds 💎</b><span>₹799</span></a>
@@ -709,7 +754,7 @@
           <a class="uc-pack order-link" data-game="Free Fire / Free Fire MAX — 5,600 Diamonds for ₹5,999" href="#contact"><b>5,600 Diamonds 💎</b><span>₹5,999</span></a>
           <a class="uc-pack order-link" data-game="Free Fire / Free Fire MAX — 11,500 Diamonds for ₹12,000" href="#contact"><b>11,500 Diamonds 💎</b><span>₹12,000</span></a>
         </div><a class="btn btn-primary pubg-continue player-continue" href="#" target="_blank" rel="noopener noreferrer" hidden>Continue to Purchase</a><div class="delivery-note"><b>Delivery:</b> Get diamonds in 5–8 minutes after payment (Servers: IN, VN, TW).<br><b>Purchase:</b> Only Player ID required. Never share your password.<br><b>Accepted payments:</b> GPay, Paytm, PhonePe, UPI, and Binance.</div></details></article>
-        <article class="game-card"><div class="game-top"><div class="game-logo"><img src="https://city-png.b-cdn.net/thumbnail/thumbnail_public/temp/original-delta-force-gameplay-logo-sign-hd-png-701751715709024tcufomttoy.webp?v=2026031802" alt="Delta Force logo" loading="lazy"></div><div><h3>Delta Force</h3><span class="kind">Delta Coins · 5–15 min</span></div></div><p>Select a Delta Coin pack to go straight to UPI Checkout. Fast, safe &amp; legit loading.</p><details class="uc-purchase"><summary class="btn btn-primary">View Delta Force packs</summary><div class="uc-packs">
+        <article class="game-card"><div class="game-top"><div class="game-logo"><img src="assets/delta-icon.jpg" alt="Delta Force logo" loading="lazy"></div><div><h3>Delta Force</h3><span class="kind">Delta Coins · 5–15 min</span></div></div><p>Select a Delta Coin pack to go straight to UPI Checkout. Fast, safe &amp; legit loading.</p><details class="uc-purchase"><summary class="btn btn-primary">View Delta Force packs</summary><div class="uc-packs">
           <a class="uc-pack checkout-pack-link" data-checkout-game="Delta Force" data-checkout-pack="72 DC" href="checkout.html?game=Delta%20Force&amp;pack=72%20DC"><b>72 DC</b><span>₹139</span></a>
           <a class="uc-pack checkout-pack-link" data-checkout-game="Delta Force" data-checkout-pack="380 DC" href="checkout.html?game=Delta%20Force&amp;pack=380%20DC"><b>380 DC</b><span>₹580</span></a>
           <a class="uc-pack checkout-pack-link" data-checkout-game="Delta Force" data-checkout-pack="544 DC" href="checkout.html?game=Delta%20Force&amp;pack=544%20DC"><b>544 DC</b><span>₹825</span></a>
@@ -718,11 +763,11 @@
           <a class="uc-pack checkout-pack-link" data-checkout-game="Delta Force" data-checkout-pack="4,606 DC" href="checkout.html?game=Delta%20Force&amp;pack=4%2C606%20DC"><b>4,606 DC</b><span>₹4,850</span></a>
           <a class="uc-pack checkout-pack-link" data-checkout-game="Delta Force" data-checkout-pack="9,396 DC" href="checkout.html?game=Delta%20Force&amp;pack=9%2C396%20DC"><b>9,396 DC</b><span>₹9,800</span></a>
         </div><div class="delivery-note"><b>Instant Loading:</b> Get Delta Coins within 5–15 minutes after payment. 100% safe &amp; legit purchase.</div></details></article>
-        <article class="game-card" data-direct-order="Blood Strike"><div class="game-top"><div class="game-icon">🩸</div><div><h3>Blood Strike</h3><span class="kind">Gold top-up · Packs available</span></div></div><p>Message us on WhatsApp for available Blood Strike Gold packs, today’s prices, and fast delivery details.</p><a class="btn btn-primary order-link" data-game="Blood Strike top-up" href="#contact">Ask about Blood Strike</a><div class="delivery-note">Packs &amp; UPI checkout pricing coming soon. Contact WhatsApp helpline to order now.</div></article>
-        <article class="game-card" data-direct-order="Arena Breakout"><div class="game-top"><div class="game-icon">🎯</div><div><h3>Arena Breakout</h3><span class="kind">Bonds top-up · Packs available</span></div></div><p>Message us on WhatsApp for available Arena Breakout Bonds packs, today’s prices, and fast delivery details.</p><a class="btn btn-primary order-link" data-game="Arena Breakout top-up" href="#contact">Ask about Arena Breakout</a><div class="delivery-note">Packs &amp; UPI checkout pricing coming soon. Contact WhatsApp helpline to order now.</div></article>
+        <article class="game-card"><div class="game-top"><div class="game-logo"><img src="assets/blood-strike-icon.jpg" alt="Blood Strike logo" loading="lazy"><span class="icon-badge new">NEW</span></div><div><h3>Blood Strike</h3><span class="kind">Gold and offers</span></div></div><p>Ask us about available Blood Strike Gold packs, today’s prices, and fast delivery offers.</p><a class="btn btn-primary order-link" data-game="Blood Strike Gold or offer" href="#contact">Ask about Blood Strike</a><div class="price-note">Packs &amp; UPI checkout pricing coming soon</div></article>
+        <article class="game-card"><div class="game-top"><div class="game-logo"><img src="assets/arena-breakout-icon.jpg" alt="Arena Breakout logo" loading="lazy"><span class="icon-badge new">NEW</span></div><div><h3>Arena Breakout</h3><span class="kind">Bonds and offers</span></div></div><p>Ask us about available Arena Breakout Bonds packs, today’s prices, and fast delivery offers.</p><a class="btn btn-primary order-link" data-game="Arena Breakout Bonds or offer" href="#contact">Ask about Arena Breakout</a><div class="price-note">Packs &amp; UPI checkout pricing coming soon</div></article>
         <article class="game-card"><div class="game-top"><div class="game-logo"><img src="https://toppng.com/public/uploads/preview/clash-of-clans-logo-11609357682wa6brkndwq.png" alt="Clash of Clans logo" loading="lazy"></div><div><h3>Clash of Clans</h3><span class="kind">Gems and offers</span></div></div><p>Ask us about available Clash of Clans gems and in-game offers.</p><a class="btn btn-secondary order-link" data-game="Clash of Clans gems or offer" href="#contact">Ask about COC</a><div class="price-note">Add your offer details here</div></article>
-        <article class="game-card" data-direct-order="PUBG VN Version"><div class="game-top"><div class="game-logo"><img src="https://www.citypng.com/public/uploads/preview/hd-player-unknown-battlegrounds-black-mobile-logo-701751694790561ujmtc6dwxl.png?v=2026020600" alt="PUBG Mobile logo" loading="lazy"></div><div><h3>PUBG VN Version</h3><span class="kind">Vietnam version · Packs available</span></div></div><p>Message us on WhatsApp for available PUBG VN packs, prices, and order details.</p></article>
-        <article class="game-card" data-direct-order="PUBG Taiwan Version"><div class="game-top"><div class="game-logo"><img src="https://www.citypng.com/public/uploads/preview/hd-player-unknown-battlegrounds-black-mobile-logo-701751694790561ujmtc6dwxl.png?v=2026020600" alt="PUBG Mobile logo" loading="lazy"></div><div><h3>PUBG Taiwan Version</h3><span class="kind">Taiwan version · Packs available</span></div></div><p>Message us on WhatsApp for available PUBG Taiwan packs, prices, and order details.</p></article>
+        <article class="game-card" data-direct-order="PUBG VN Version"><div class="game-top"><div class="game-logo"><img src="assets/pubg-icon.jpg" alt="PUBG VN logo" loading="lazy"><span class="icon-badge vn">VN</span></div><div><h3>PUBG VN Version</h3><span class="kind">Vietnam version · Packs available</span></div></div><p>Message us on WhatsApp for available PUBG VN packs, prices, and order details.</p></article>
+        <article class="game-card" data-direct-order="PUBG Taiwan Version"><div class="game-top"><div class="game-logo"><img src="assets/pubg-icon.jpg" alt="PUBG Taiwan logo" loading="lazy"><span class="icon-badge tw">TW</span></div><div><h3>PUBG Taiwan Version</h3><span class="kind">Taiwan version · Packs available</span></div></div><p>Message us on WhatsApp for available PUBG Taiwan packs, prices, and order details.</p></article>
         <article class="game-card coming-soon"><div class="game-top"><div class="game-icon">🎮</div><div><h3>Coming Soon</h3><span class="kind">More games coming soon</span></div></div><p>More games coming soon.</p></article>
         <article class="game-card"><div class="game-top"><div class="game-icon">✨</div><div><h3>More top-ups</h3><span class="kind">More games</span></div></div><p>Add one more popular game, gift card, or in-game currency here.</p><a class="btn btn-secondary order-link" data-game="Other game 2" href="#contact">Ask for availability</a><div class="price-note">Edit the name, details, and order link</div></article>
       </div>
@@ -956,7 +1001,8 @@
     tile.className="product-tile tile-"+family+(index===0?" featured":"");
     if(directOrder){tile.href="https://wa.me/"+whatsappNumber+"?text="+encodeURIComponent("Hi! I’m interested in "+directOrder+". Please share the available packs, prices, and ordering details.");tile.target="_blank";tile.rel="noopener noreferrer";tile.setAttribute("aria-label","Ask about "+directOrder+" on WhatsApp");}
     else{tile.href="#product-"+id;tile.setAttribute("data-open-product",id);tile.setAttribute("aria-label","View "+(title?title.textContent:"game")+" packs");}
-    var mark=logo?'<img src="'+logo.src+'" alt="">':('<span>'+((icon&&icon.textContent)||"🎮")+'</span>');
+    var badge=card.querySelector(".icon-badge"),badgeHtml=badge?badge.outerHTML:"";
+    var mark=logo?'<img src="'+logo.src+'" alt="">'+badgeHtml:('<span>'+((icon&&icon.textContent)||"🎮")+'</span>');
     var kicker=family==="pubg"?"PUBG Mobile":(family==="ff"?"Top-up pack":(family==="blood"||family==="arena"?"New game":"Available game"));
     tile.innerHTML='<span class="product-tile-logo">'+mark+'</span><span class="product-tile-copy"><small>'+kicker+'</small><strong>'+(title?title.textContent:"Game packs")+'</strong><span>'+(kind?kind.textContent:"View available top-ups")+(directOrder?' · Ask on WhatsApp →':' · View packs →')+'</span></span>';
     picker.appendChild(tile);
