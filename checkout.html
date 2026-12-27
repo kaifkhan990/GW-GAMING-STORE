@@ -841,6 +841,8 @@
       </a>
       <nav class="top-nav" aria-label="Checkout navigation">
         <a class="nav-pill" href="index.html#games">← Store</a>
+        <button type="button" class="gw-auth-btn" id="checkoutAuthBtn"
+          style="min-height:34px;padding:0 10px;font-size:11px;">Login</button>
         <a class="nav-pill" href="https://wa.me/918450924466" target="_blank" rel="noopener noreferrer">Support</a>
       </nav>
     </header>
@@ -1537,6 +1539,7 @@
         amount: formattedAmount,
         utr: utr,
         contact: contact,
+        userEmail: (window.GWAuth && window.GWAuth.getUser() && window.GWAuth.getUser().email) || '',
         website: website
       };
 
@@ -1556,9 +1559,22 @@
 
         if (res.ok && result && result.ok) {
           saveLocalOrderHistory(result.orderId, gameId, formattedAmount);
+          if (window.GWAuth && window.GWAuth.getUser()) {
+            window.GWAuth.saveOrder({
+              orderId: result.orderId,
+              game: selectedGame,
+              pack: selectedPack.name,
+              gameId: gameId,
+              playerName: verifiedPlayerName,
+              amount: formattedAmount,
+              utr: utr,
+              contact: contact
+            });
+          }
           showStatus(
             'ok',
-            '✅ ऑर्डर मिल गया! Order ID: ' + result.orderId + ' — पेमेंट वेरिफाई होते ही टॉप-अप भेज दिया जाएगा।'
+            '✅ ऑर्डर मिल गया! Order ID: ' + result.orderId + ' — पेमेंट वेरिफाई होते ही टॉप-अप भेज दिया जाएगा।' +
+            (window.GWAuth && window.GWAuth.getUser() ? ' (Saved to your account!)' : '')
           );
           utrInput.value = '';
           form.contact.value = '';
@@ -1588,7 +1604,48 @@
         updateSummaryAndPayment();
       }
     });
+
+    // Optional Firebase Auth button + auto-fill saved Player ID
+    const checkoutAuthBtn = document.getElementById('checkoutAuthBtn');
+    function bindCheckoutAuth() {
+      if (!window.GWAuth) return;
+      if (checkoutAuthBtn) {
+        checkoutAuthBtn.addEventListener('click', () => {
+          if (window.GWAuth.getUser()) {
+            window.location.href = 'index.html#purchase-history';
+          } else {
+            window.GWAuth.openAuthModal('login');
+          }
+        });
+      }
+      window.GWAuth.onAuthChange((user) => {
+        if (checkoutAuthBtn) {
+          if (user) {
+            checkoutAuthBtn.className = 'gw-auth-btn signed-in';
+            checkoutAuthBtn.textContent = '✓ ' + (user.displayName || 'Account').slice(0, 10);
+          } else {
+            checkoutAuthBtn.className = 'gw-auth-btn';
+            checkoutAuthBtn.textContent = 'Login';
+          }
+        }
+        if (user && !hasPrefilledUid && !gameIdInput.value.trim()) {
+          window.GWAuth.getSavedPlayerIds().then((savedMap) => {
+            const entry = savedMap[window.GWAuth.normalizeGameKey(selectedGame)];
+            if (entry && entry.playerId && !gameIdInput.value.trim()) {
+              gameIdInput.value = entry.playerId;
+              if (entry.playerName) {
+                verifiedPlayerName = entry.playerName;
+                updateExpressNameUI();
+              }
+            }
+          }).catch(() => { });
+        }
+      });
+    }
+    if (window.GWAuth) bindCheckoutAuth();
+    else window.addEventListener('gw-auth-ready', bindCheckoutAuth, { once: true });
   </script>
+  <script type="module" src="gw-auth.js"></script>
 </body>
 
 </html>

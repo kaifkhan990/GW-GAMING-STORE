@@ -669,7 +669,10 @@
 <div id="topup-store">
   <header class="topbar">
     <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13 17.5 9.5 28c-1.1 3.3 2.7 5.8 5.4 3.4l4.1-3.6h10l4.1 3.6c2.7 2.4 6.5-.1 5.4-3.4L35 17.5a5 5 0 0 0-4.7-3.3H17.7a5 5 0 0 0-4.7 3.3Z" fill="white" fill-opacity=".18" stroke="white" stroke-width="2.3"/><path d="M17 19v7m-3.5-3.5h7M29 21h.1M33 25h.1" stroke="white" stroke-width="2.7" stroke-linecap="round"/><path d="M22 14.5 25 10l1.2 4.2 3.8-1.4-3.1 4.7" stroke="#FFE78A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>GW GAMING STORE</span></a>
-    <button class="menu-toggle" id="store-menu-toggle" type="button" aria-label="Open menu" aria-controls="store-side-menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+      <button class="gw-auth-btn" id="store-auth-btn" type="button">Login</button>
+      <button class="menu-toggle" id="store-menu-toggle" type="button" aria-label="Open menu" aria-controls="store-side-menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
   </header>
   <div class="menu-backdrop" id="store-menu-backdrop" hidden></div>
   <aside class="side-menu" id="store-side-menu" aria-label="Store navigation" aria-modal="true" role="dialog" hidden>
@@ -677,7 +680,8 @@
     <nav class="side-menu-links" aria-label="Main navigation">
       <a href="#games"><span class="side-menu-icon">🎮</span>Games</a>
       <a href="checkout.html"><span class="side-menu-icon">⚡</span>UPI Checkout</a>
-      <a class="purchase-history-link" href="#purchase-history"><span class="side-menu-icon">🧾</span>Purchase History</a>
+      <a class="purchase-history-link" href="#purchase-history"><span class="side-menu-icon">🧾</span>My Orders / History</a>
+      <a href="#login" id="menu-auth-link"><span class="side-menu-icon">👤</span>Login / Sign Up</a>
       <a href="#gift-options"><span class="side-menu-icon">🎁</span>Gift Cards</a>
       <a href="#how-to-order"><span class="side-menu-icon">📋</span>How to Order</a>
       <a href="#contact"><span class="side-menu-icon">💬</span>Contact</a>
@@ -816,10 +820,12 @@
     </section>
 
     <section class="history-view" id="history-view" hidden>
-      <div class="product-view-head"><button class="product-back" id="back-from-history" type="button">← Back to store</button><h2>Purchase History</h2><p>Order requests saved in this browser.</p></div>
-      <div class="history-note">This list records your UPI checkout submissions and WhatsApp order requests saved in this browser. It does not confirm payment or top-up delivery.</div>
+      <div class="product-view-head"><button class="product-back" id="back-from-history" type="button">← Back to store</button><h2>My Orders &amp; History</h2><p>Synced across devices when signed in with Google or Email.</p></div>
+      <div id="account-status-card"></div>
+      <div id="saved-ids-wrap"></div>
+      <div class="history-note" id="history-note-text">Sign in to sync your orders across devices, or view browser-saved order requests below.</div>
       <div class="history-list" id="purchase-history-list"></div>
-      <button class="history-clear" id="clear-purchase-history" type="button">Clear history</button>
+      <button class="history-clear" id="clear-purchase-history" type="button">Clear local browser history</button>
     </section>
     <section class="notice" id="contact">
       <div class="contact-panel">
@@ -973,24 +979,146 @@
 
   var homeView=root.querySelector("#home-view"),productView=root.querySelector("#product-view"),productDetail=root.querySelector("#product-detail"),productTitle=root.querySelector("#product-page-title"),policyView=root.querySelector("#policy-view"),policySections=root.querySelectorAll("#policy-view .policy-section[id]"),extraView=root.querySelector("#extra-view"),extraSections=root.querySelectorAll("#extra-view .extra-section[id]"),extraPageTitle=root.querySelector("#extra-page-title"),paymentMethodsIntro=root.querySelector("#payment-methods-intro"),historyView=root.querySelector("#history-view"),historyList=root.querySelector("#purchase-history-list"),sourceCards=Array.from(root.querySelectorAll("#product-source > .game-card")).filter(function(card){return !card.classList.contains("coming-soon");}),picker=root.querySelector("#product-picker");
   if(!homeView||!productView||!productDetail||!policyView||!historyView||!picker)return;
-  function renderPurchaseHistory(){
+  var accountCardEl=root.querySelector("#account-status-card"),savedIdsWrap=root.querySelector("#saved-ids-wrap"),historyNoteText=root.querySelector("#history-note-text"),headerAuthBtn=root.querySelector("#store-auth-btn"),menuAuthLink=root.querySelector("#menu-auth-link");
+  function renderAuthHeader(user){
+    if(headerAuthBtn){
+      headerAuthBtn.textContent="";
+      if(user){
+        headerAuthBtn.className="gw-auth-btn signed-in";
+        if(user.photoURL){
+          var av=document.createElement("img");av.className="gw-auth-avatar";av.src=user.photoURL;av.alt="";headerAuthBtn.appendChild(av);
+        }
+        var label=document.createElement("span");label.textContent=(user.displayName||"Account").slice(0,14);headerAuthBtn.appendChild(label);
+      }else{
+        headerAuthBtn.className="gw-auth-btn";
+        headerAuthBtn.textContent="Login";
+      }
+    }
+    if(menuAuthLink){
+      menuAuthLink.textContent="";
+      var ic=document.createElement("span");ic.className="side-menu-icon";ic.textContent="👤";menuAuthLink.appendChild(ic);
+      menuAuthLink.appendChild(document.createTextNode(user?"Account ("+(user.displayName||user.email)+")":"Login / Sign Up"));
+    }
+  }
+  function renderOrderRow(item,isCloud){
+    var row=document.createElement("div");row.className="history-item";
+    var top=document.createElement("strong");top.textContent=item.game||"Game top-up";
+    row.appendChild(top);
+    if(item.status){
+      var pill=document.createElement("span");
+      var st=String(item.status).toLowerCase();
+      pill.className="gw-status-pill"+(st==="paid"?" paid":(st==="delivered"?" delivered":""));
+      pill.textContent=item.status;
+      row.appendChild(pill);
+    }
+    row.appendChild(document.createElement("br"));
+    if(item.orderId){row.appendChild(document.createTextNode("Order ID: "+item.orderId));row.appendChild(document.createElement("br"));}
+    row.appendChild(document.createTextNode("Player ID: "+(item.playerId||item.gameId||"—")+(item.playerName?" ("+item.playerName+")":"")));
+    row.appendChild(document.createElement("br"));
+    row.appendChild(document.createTextNode("Pack: "+(item.pack||"—")+(isCloud&&item.amount?" • "+item.amount:"")));
+    if(isCloud&&item.utr){row.appendChild(document.createElement("br"));row.appendChild(document.createTextNode("UTR: "+item.utr));}
+    var ts=item.createdAtMs||item.createdAt;
+    if(ts){row.appendChild(document.createElement("br"));row.appendChild(document.createTextNode("Date: "+new Date(ts).toLocaleString()));}
+    return row;
+  }
+  async function renderPurchaseHistory(){
     if(!historyList)return;
     historyList.textContent="";
+    if(accountCardEl)accountCardEl.textContent="";
+    if(savedIdsWrap)savedIdsWrap.textContent="";
+    var authApi=window.GWAuth;
+    var user=authApi?authApi.getUser():null;
+    if(accountCardEl){
+      var card=document.createElement("div");
+      card.className="gw-account-card"+(user?"":" guest");
+      var info=document.createElement("div");info.className="gw-account-info";
+      if(user&&user.photoURL){var av=document.createElement("img");av.className="gw-auth-avatar";av.style.width="34px";av.style.height="34px";av.src=user.photoURL;av.alt="";info.appendChild(av);}
+      var txt=document.createElement("div");
+      var st=document.createElement("strong");st.textContent=user?(user.displayName||"My Account"):"Guest Mode";
+      var sm=document.createElement("small");sm.textContent=user?(user.email+" • Cloud order sync active"):"Sign in with Google or Email to sync your orders across devices.";
+      txt.appendChild(st);txt.appendChild(sm);info.appendChild(txt);card.appendChild(info);
+      var acts=document.createElement("div");acts.className="gw-account-actions";
+      var btn=document.createElement("button");btn.type="button";btn.className="gw-auth-btn";
+      if(user){btn.textContent="Sign Out";btn.addEventListener("click",function(){authApi.signOut();});}
+      else{btn.textContent="Login / Sign Up";btn.addEventListener("click",function(){if(authApi)authApi.openAuthModal("login");});}
+      acts.appendChild(btn);card.appendChild(acts);accountCardEl.appendChild(card);
+    }
+    if(user&&authApi){
+      if(historyNoteText)historyNoteText.textContent="Showing orders saved to your Google/Email account. Payment verification is updated by GW Gaming Store.";
+      try{
+        var savedMap=await authApi.getSavedPlayerIds();
+        var keys=Object.keys(savedMap);
+        if(keys.length&&savedIdsWrap){
+          var box=document.createElement("div");box.className="gw-saved-ids";
+          var h4=document.createElement("h4");h4.textContent="Saved Player IDs";box.appendChild(h4);
+          var chips=document.createElement("div");chips.className="gw-saved-chips";
+          keys.forEach(function(k){
+            var s=savedMap[k];
+            var ch=document.createElement("span");ch.className="gw-saved-chip";
+            ch.textContent=(s.game||k)+": "+s.playerId+(s.playerName?" ("+s.playerName+")":"");
+            chips.appendChild(ch);
+          });
+          box.appendChild(chips);savedIdsWrap.appendChild(box);
+        }
+      }catch(e){}
+      try{
+        var cloudItems=await authApi.getOrders(50);
+        if(cloudItems.length){
+          cloudItems.forEach(function(item){historyList.appendChild(renderOrderRow(item,true));});
+          return;
+        }
+      }catch(e){}
+      var emptyCloud=document.createElement("div");emptyCloud.className="history-empty";
+      emptyCloud.textContent="No cloud orders yet. Place your next order while logged in to save it here forever!";
+      historyList.appendChild(emptyCloud);
+      return;
+    }
+    if(historyNoteText)historyNoteText.textContent="Showing browser-saved orders only. Sign in with Google or Email to keep your orders synced across phones.";
     var items=[];
     try{items=JSON.parse(localStorage.getItem("gwPurchaseHistory")||"[]");}catch(error){}
-    if(!items.length){var empty=document.createElement("div");empty.className="history-empty";empty.textContent="No order requests saved yet. Your WhatsApp order requests will appear here.";historyList.appendChild(empty);return;}
-    items.forEach(function(item){
-      var row=document.createElement("div");row.className="history-item";
-      var game=document.createElement("strong");game.textContent=item.game||"Game top-up";
-      var date=item.createdAt?new Date(item.createdAt).toLocaleString():"";
-      row.appendChild(game);row.appendChild(document.createElement("br"));
-      row.appendChild(document.createTextNode("Player ID: "+(item.playerId||"—")));
-      row.appendChild(document.createElement("br"));
-      row.appendChild(document.createTextNode("Pack: "+(item.pack||"—")));
-      if(date){row.appendChild(document.createElement("br"));row.appendChild(document.createTextNode("Order request: "+date));}
-      historyList.appendChild(row);
-    });
+    if(!items.length){var empty=document.createElement("div");empty.className="history-empty";empty.textContent="No order requests saved yet. Your UPI checkout orders will appear here.";historyList.appendChild(empty);return;}
+    items.forEach(function(item){historyList.appendChild(renderOrderRow(item,false));});
   }
+  function bindAuthUI(){
+    if(headerAuthBtn){
+      headerAuthBtn.addEventListener("click",function(){
+        var authApi=window.GWAuth;
+        if(!authApi)return;
+        if(authApi.getUser()){history.pushState({},"","#purchase-history");showRoute();window.scrollTo({top:0,behavior:"smooth"});}
+        else{authApi.openAuthModal("login");}
+      });
+    }
+    if(menuAuthLink){
+      menuAuthLink.addEventListener("click",function(e){
+        e.preventDefault();closeStoreMenu();
+        var authApi=window.GWAuth;
+        if(!authApi)return;
+        if(authApi.getUser()){history.pushState({},"","#purchase-history");showRoute();window.scrollTo({top:0,behavior:"smooth"});}
+        else{authApi.openAuthModal("login");}
+      });
+    }
+    function attachAuthListener(){
+      if(!window.GWAuth)return;
+      window.GWAuth.onAuthChange(function(user){
+        renderAuthHeader(user);
+        if(historyView&&!historyView.hidden)renderPurchaseHistory();
+        if(user){
+          window.GWAuth.getSavedPlayerIds().then(function(savedMap){
+            root.querySelectorAll(".game-card[data-player-order]").forEach(function(card){
+              var title=card.querySelector("h3")?card.querySelector("h3").textContent.trim():"";
+              var inp=card.querySelector(".uid-entry input");
+              if(!title||!inp||inp.value.trim())return;
+              var entry=savedMap[window.GWAuth.normalizeGameKey(title)];
+              if(entry&&entry.playerId)inp.value=entry.playerId;
+            });
+          }).catch(function(){});
+        }
+      });
+    }
+    if(window.GWAuth)attachAuthListener();
+    else window.addEventListener("gw-auth-ready",attachAuthListener,{once:true});
+  }
+  bindAuthUI();
   var products=["pubg-uc-packs","pubg-wow-packs","pubg-kr-packs","freefire-packs","delta-force-packs","blood-strike-packs","arena-breakout-packs","coc-packs","pubg-vn-version","pubg-taiwan-version","more-topups"];
   var families=["pubg","pubg","pubg","ff","delta","blood","arena","coc","pubg","pubg","other"];
   products.forEach(function(id,index){
@@ -1068,6 +1196,7 @@
   else initializeStore();
 })();
 </script>
+<script type="module" src="gw-auth.js"></script>
 
 </body>
 </html>
