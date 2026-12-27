@@ -664,6 +664,26 @@
   #topup-store .icon-badge.wow { background:#fbbf24; color:#111827; }
   #topup-store .icon-badge.new { background:#68e0a2; color:#052012; }
 
+  /* Live Order Tracker & Progress Steps */
+  #topup-store .track-box{max-width:760px;margin:0 auto 14px;padding:15px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#14263d,#0d192a)}
+  #topup-store .track-box h4{margin:0 0 8px;font-size:14px;color:var(--gold)}
+  #topup-store .track-row{display:flex;gap:8px;align-items:stretch}
+  #topup-store .track-row input{flex:1;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#071322;color:var(--text);font:inherit;font-size:14px;text-transform:uppercase;outline:none}
+  #topup-store .track-row input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #66d8ff20}
+  #topup-store .track-btn{flex:0 0 auto;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--gold),#ff9d53);color:#17202c;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap}
+  #topup-store .track-btn:disabled{opacity:.6;cursor:not-allowed}
+  #topup-store .track-result{display:none;margin-top:11px;padding:12px;border-radius:11px;border:1px solid var(--line);background:#071322;font-size:13px;line-height:1.5}
+  #topup-store .track-result.visible{display:block}
+  #topup-store .track-result.err{border-color:#ff9f9455;background:#ff9f9414;color:#ffd3ce}
+  #topup-store .order-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+  #topup-store .order-step{padding:6px 4px;border-radius:8px;text-align:center;font-size:10px;font-weight:800;border:1px solid #263b55;background:#0b1728;color:#7f92aa}
+  #topup-store .order-step.active{border-color:#66d8ff66;background:#66d8ff1c;color:#d2f1ff}
+  #topup-store .order-step.done{border-color:#68e0a266;background:#68e0a222;color:#68e0a2}
+  #topup-store .order-step.cancelled{border-color:#ff9f9466;background:#ff9f9422;color:#ffb4a9}
+  #topup-store .gw-status-pill.processing{background:#66d8ff22;color:#66d8ff;border-color:#66d8ff55}
+  #topup-store .gw-status-pill.success{background:#68e0a222;color:#68e0a2;border-color:#68e0a255}
+  #topup-store .gw-status-pill.cancelled{background:#ff9f9422;color:#ffb4a9;border-color:#ff9f9455}
+
 </style>
 
 <div id="topup-store">
@@ -709,7 +729,7 @@
       <div class="feature-card">
         <span class="featured-label">PUBG Mobile UC</span>
         <div class="uc-logo" role="img" aria-label="PUBG Mobile UC coins"><img src="https://png.klev.club/uploads/posts/2024-04/png-klev-club-tg9n-p-uc-pabg-png-8.png" alt="PUBG Mobile gold UC coins"></div>
-        <div class="feature-bottom"><div><strong>PUBG Mobile UC</strong><small>Global version · from ₹120</small></div><a class="btn btn-primary" href="#product-pubg-uc-packs">Purchase UC</a></div>
+        <div class="feature-bottom"><div><strong>PUBG Mobile UC</strong><small>Global version · from ₹125</small></div><a class="btn btn-primary" href="#product-pubg-uc-packs">Purchase UC</a></div>
       </div>
     </section>
 
@@ -718,10 +738,10 @@
       <div class="product-picker" id="product-picker" aria-label="Select a game to view packs"></div>
       <div class="catalog product-source" id="product-source">
         <article class="game-card featured" id="pubg-uc-packs" data-player-order="PUBG Mobile Player UID"><div class="game-top"><div class="game-logo"><img src="assets/pubg-icon.jpg" alt="PUBG Mobile logo" loading="lazy"></div><div><h3>PUBG Mobile</h3><span class="kind">UC top-up · Global version</span></div></div><p>Enter your Player UID first, then choose a UC pack to continue to UPI Checkout with your details pre-filled.</p><details class="uc-purchase"><summary class="btn btn-primary">Purchase PUBG UC</summary><div class="uid-entry"><label for="pubg-player-uid">Enter your PUBG Mobile Player UID</label><p>Find your UID in your in-game profile. Only your UID is needed; never share your password.</p><input id="pubg-player-uid" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Enter UID number" aria-describedby="pubg-uid-error"><div class="uid-error" id="pubg-uid-error" aria-live="polite">Enter a valid UID using 5–15 digits before selecting a pack.</div></div><div class="uc-packs">
-          <a class="uc-pack order-link" data-game="PUBG Mobile Global UC — 60 UC for ₹120" href="#contact"><b>60 UC</b><span>₹120</span></a>
-          <a class="uc-pack order-link" data-game="PUBG Mobile Global UC — 325 UC for ₹560" href="#contact"><b>325 UC</b><span>₹560</span></a>
-          <a class="uc-pack order-link" data-game="PUBG Mobile Global UC — 660 UC for ₹1,060" href="#contact"><b>660 UC</b><span>₹1,060</span></a>
-          <a class="uc-pack order-link" data-game="PUBG Mobile Global UC — 1,800 UC for ₹2,550" href="#contact"><b>1,800 UC</b><span>₹2,550</span></a>
+          <a class="uc-pack order-link" data-game="PUBG Mobile Global UC — 60 UC for ₹125" href="#contact"><b>60 UC</b><span>₹125</span></a>
+          <a class="uc-pack order-link" data-game="PUBG Mobile Global UC — 325 UC for ₹570" href="#contact"><b>325 UC</b><span>₹570</span></a>
+          <a class="uc-pack order-link" data-game="PUBG Mobile Global UC — 660 UC for ₹1,080" href="#contact"><b>660 UC</b><span>₹1,080</span></a>
+          <a class="uc-pack order-link" data-game="PUBG Mobile Global UC — 1,800 UC for ₹2,580" href="#contact"><b>1,800 UC</b><span>₹2,580</span></a>
           <a class="uc-pack order-link" data-game="PUBG Mobile Global UC — 3,850 UC for ₹4,850" href="#contact"><b>3,850 UC</b><span>₹4,850</span></a>
           <a class="uc-pack order-link" data-game="PUBG Mobile Global UC — 8,100 UC for ₹9,650" href="#contact"><b>8,100 UC</b><span>₹9,650</span></a>
           <a class="uc-pack order-link" data-game="PUBG Mobile Global UC — 16,200 UC for ₹19,200" href="#contact"><b>16,200 UC</b><span>₹19,200</span></a>
@@ -739,15 +759,14 @@
           <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="1–50 RP Unlock" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=1%E2%80%9350%20RP%20Unlock"><b>1–50 RP Unlock</b><span>₹740</span></a>
           <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="1–100 RP Unlock" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=1%E2%80%93100%20RP%20Unlock"><b>1–100 RP Unlock</b><span>₹1,150</span></a>
           <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="190 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=190%20UC"><b>190 UC</b><span>₹390</span></a>
-          <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="380 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=380%20UC"><b>380 UC</b><span>₹770</span></a>
-          <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="680 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=680%20UC"><b>680 UC</b><span>₹1,120</span></a>
-          <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="1,360 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=1%2C360%20UC"><b>1,360 UC</b><span>₹2,150</span></a>
-          <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="1,850 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=1%2C850%20UC"><b>1,850 UC</b><span>₹2,650</span></a>
-          <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="2,010 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=2%2C010%20UC"><b>2,010 UC</b><span>₹2,800</span></a>
-          <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="3,950 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=3%2C950%20UC"><b>3,950 UC</b><span>₹4,950</span></a>
-          <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="8,300 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=8%2C300%20UC"><b>8,300 UC</b><span>₹9,800</span></a>
-          <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="16,600 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=16%2C600%20UC"><b>16,600 UC</b><span>₹19,500</span></a>
-          <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="24,900 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=24%2C900%20UC"><b>24,900 UC</b><span>₹28,500</span></a>
+          <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="402 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=402%20UC"><b>402 UC</b><span>₹780</span></a>
+          <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="698 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=698%20UC"><b>698 UC</b><span>₹1,120</span></a>
+          <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="1,396 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=1%2C396%20UC"><b>1,396 UC</b><span>₹2,150</span></a>
+          <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="1,895 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=1%2C895%20UC"><b>1,895 UC</b><span>₹2,650</span></a>
+          <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="4,039 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=4%2C039%20UC"><b>4,039 UC</b><span>₹4,950</span></a>
+          <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="8,477 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=8%2C477%20UC"><b>8,477 UC</b><span>₹9,800</span></a>
+          <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="16,950 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=16%2C950%20UC"><b>16,950 UC</b><span>₹19,500</span></a>
+          <a class="uc-pack checkout-pack-link" data-checkout-game="PUBG KR UC" data-checkout-pack="25,400 UC" href="checkout.html?game=PUBG%20KR%20UC&amp;pack=25%2C400%20UC"><b>25,400 UC</b><span>₹28,500</span></a>
         </div><div class="delivery-note"><b>Instant Loading:</b> 100% safe &amp; legit purchase. Login-based orders need extra coordination — confirm the secure process directly with support; never send your account password in an open message.</div></details></article>
         <article class="game-card" data-player-order="Free Fire Player ID"><div class="game-top"><div class="game-logo"><img src="assets/ff-icon.jpg" alt="Free Fire logo" loading="lazy"></div><div><h3>Free Fire &amp; Free Fire MAX</h3><span class="kind">Servers: IN, VN, TW · Same price</span></div></div><p>Enter your Player ID, choose a pack, then continue to UPI Checkout. Applies to both editions (IN, VN, TW).</p><details class="uc-purchase"><summary class="btn btn-primary">View Free Fire packs</summary><div class="uid-entry"><label>Enter your Free Fire Player ID</label><p>Find your Player ID in your game profile. Never share your password.</p><input class="player-id-input" type="text" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="Enter Player ID"><div class="uid-error" aria-live="polite">Enter a valid Player ID using 5–15 digits.</div></div><div class="uc-packs">
           <a class="uc-pack order-link" data-game="Free Fire / Free Fire MAX — 100 Diamonds for ₹180" href="#contact"><b>100 Diamonds 💎</b><span>₹180</span></a>
@@ -820,7 +839,15 @@
     </section>
 
     <section class="history-view" id="history-view" hidden>
-      <div class="product-view-head"><button class="product-back" id="back-from-history" type="button">← Back to store</button><h2>My Orders &amp; History</h2><p>Synced across devices when signed in with Google or Email.</p></div>
+      <div class="product-view-head"><button class="product-back" id="back-from-history" type="button">← Back to store</button><h2>My Orders &amp; History</h2><p>Track live order status or view synced orders.</p></div>
+      <div class="track-box">
+        <h4>Track Order by ID</h4>
+        <div class="track-row">
+          <input type="text" id="track-order-input" placeholder="e.g. GW-261227-ABC123" autocomplete="off" />
+          <button type="button" class="track-btn" id="track-order-btn">Track</button>
+        </div>
+        <div class="track-result" id="track-order-result" aria-live="polite"></div>
+      </div>
       <div id="account-status-card"></div>
       <div id="saved-ids-wrap"></div>
       <div class="history-note" id="history-note-text">Sign in to sync your orders across devices, or view browser-saved order requests below.</div>
@@ -1000,26 +1027,123 @@
       menuAuthLink.appendChild(document.createTextNode(user?"Account ("+(user.displayName||user.email)+")":"Login / Sign Up"));
     }
   }
+  function buildOrderProgressBar(status){
+    var st=String(status||"Pending").trim().toLowerCase();
+    var bar=document.createElement("div");bar.className="order-steps";
+    if(st==="cancelled"||st==="canceled"){
+      bar.style.gridTemplateColumns="1fr";
+      var c=document.createElement("div");c.className="order-step cancelled";c.textContent="❌ Order Cancelled";
+      bar.appendChild(c);return bar;
+    }
+    var stage=st==="success"||st==="delivered"?3:(st==="processing"?2:1);
+    var labels=["⏳ Pending","🔄 Processing","✅ Success"];
+    labels.forEach(function(lbl,idx){
+      var s=document.createElement("div");
+      var n=idx+1;
+      s.className="order-step"+(stage===3||n<stage?" done":(n===stage?" active":""));
+      s.textContent=lbl;
+      bar.appendChild(s);
+    });
+    return bar;
+  }
+  function getStatusPillClass(status){
+    var st=String(status||"Pending").trim().toLowerCase();
+    if(st==="success"||st==="delivered"||st==="paid")return "gw-status-pill success";
+    if(st==="processing")return "gw-status-pill processing";
+    if(st==="cancelled"||st==="canceled")return "gw-status-pill cancelled";
+    return "gw-status-pill";
+  }
   function renderOrderRow(item,isCloud){
     var row=document.createElement("div");row.className="history-item";
     var top=document.createElement("strong");top.textContent=item.game||"Game top-up";
     row.appendChild(top);
-    if(item.status){
-      var pill=document.createElement("span");
-      var st=String(item.status).toLowerCase();
-      pill.className="gw-status-pill"+(st==="paid"?" paid":(st==="delivered"?" delivered":""));
-      pill.textContent=item.status;
-      row.appendChild(pill);
+    var orderId=item.orderId||"";
+    if(!orderId&&item.pack){
+      var m=String(item.pack).match(/Order ID:\s*([A-Z0-9\-]+)/i);
+      if(m)orderId=m[1];
     }
+    var statusText=item.status||"Pending";
+    var pill=document.createElement("span");
+    pill.className=getStatusPillClass(statusText);
+    pill.textContent=statusText;
+    if(orderId)pill.setAttribute("data-live-status-id",orderId.toUpperCase());
+    row.appendChild(pill);
     row.appendChild(document.createElement("br"));
-    if(item.orderId){row.appendChild(document.createTextNode("Order ID: "+item.orderId));row.appendChild(document.createElement("br"));}
+    if(orderId){row.appendChild(document.createTextNode("Order ID: "+orderId));row.appendChild(document.createElement("br"));}
     row.appendChild(document.createTextNode("Player ID: "+(item.playerId||item.gameId||"—")+(item.playerName?" ("+item.playerName+")":"")));
     row.appendChild(document.createElement("br"));
-    row.appendChild(document.createTextNode("Pack: "+(item.pack||"—")+(isCloud&&item.amount?" • "+item.amount:"")));
+    row.appendChild(document.createTextNode("Pack: "+(item.pack||"—")+(item.amount?" • "+item.amount:"")));
     if(isCloud&&item.utr){row.appendChild(document.createElement("br"));row.appendChild(document.createTextNode("UTR: "+item.utr));}
     var ts=item.createdAtMs||item.createdAt;
     if(ts){row.appendChild(document.createElement("br"));row.appendChild(document.createTextNode("Date: "+new Date(ts).toLocaleString()));}
+    if(orderId){
+      var bar=buildOrderProgressBar(statusText);
+      bar.setAttribute("data-live-bar-id",orderId.toUpperCase());
+      row.appendChild(bar);
+    }
     return row;
+  }
+  function refreshLiveStatuses(){
+    if(!historyList)return;
+    var pills=historyList.querySelectorAll("[data-live-status-id]");
+    if(!pills.length)return;
+    var idMap={};
+    pills.forEach(function(p){var id=p.getAttribute("data-live-status-id");if(id)idMap[id]=true;});
+    var ids=Object.keys(idMap).slice(0,25);
+    if(!ids.length)return;
+    fetch(lookupScriptUrl+"?action=statuses&ids="+encodeURIComponent(ids.join(",")))
+      .then(function(r){return r.text();})
+      .then(function(txt){
+        var data=null;try{data=JSON.parse(txt);}catch(e){return;}
+        if(!data||!data.ok||!data.statuses)return;
+        Object.keys(data.statuses).forEach(function(id){
+          var st=data.statuses[id];
+          historyList.querySelectorAll('[data-live-status-id="'+id+'"]').forEach(function(p){
+            p.className=getStatusPillClass(st);
+            p.textContent=st;
+          });
+          historyList.querySelectorAll('[data-live-bar-id="'+id+'"]').forEach(function(oldBar){
+            var newBar=buildOrderProgressBar(st);
+            newBar.setAttribute("data-live-bar-id",id);
+            if(oldBar.parentNode)oldBar.parentNode.replaceChild(newBar,oldBar);
+          });
+        });
+      }).catch(function(){});
+  }
+  var trackInput=root.querySelector("#track-order-input"),trackBtn=root.querySelector("#track-order-btn"),trackResult=root.querySelector("#track-order-result");
+  if(trackBtn&&trackInput&&trackResult){
+    trackBtn.addEventListener("click",function(){
+      var oid=trackInput.value.trim().toUpperCase();
+      if(!/^[A-Z0-9\-]{5,24}$/.test(oid)){
+        trackResult.className="track-result visible err";
+        trackResult.textContent="Please enter a valid Order ID (e.g. GW-261227-ABC123).";
+        return;
+      }
+      trackBtn.disabled=true;trackBtn.textContent="Checking...";
+      trackResult.className="track-result visible";
+      trackResult.textContent="Checking live order status...";
+      fetch(lookupScriptUrl+"?action=status&orderId="+encodeURIComponent(oid))
+        .then(function(r){return r.text();})
+        .then(function(txt){
+          var data=null;try{data=JSON.parse(txt);}catch(e){data=null;}
+          trackResult.textContent="";
+          if(data&&data.ok&&data.status){
+            trackResult.className="track-result visible";
+            var head=document.createElement("strong");head.textContent="Order "+data.orderId;
+            var pill=document.createElement("span");pill.className=getStatusPillClass(data.status);pill.textContent=data.status;
+            trackResult.appendChild(head);trackResult.appendChild(pill);
+            trackResult.appendChild(buildOrderProgressBar(data.status));
+          }else{
+            trackResult.className="track-result visible err";
+            trackResult.textContent=(data&&data.error)||"Order ID not found. Please check and try again.";
+          }
+        }).catch(function(){
+          trackResult.className="track-result visible err";
+          trackResult.textContent="Network error. Please try again in a moment.";
+        }).finally(function(){
+          trackBtn.disabled=false;trackBtn.textContent="Track";
+        });
+    });
   }
   async function renderPurchaseHistory(){
     if(!historyList)return;
@@ -1065,6 +1189,7 @@
         var cloudItems=await authApi.getOrders(50);
         if(cloudItems.length){
           cloudItems.forEach(function(item){historyList.appendChild(renderOrderRow(item,true));});
+          refreshLiveStatuses();
           return;
         }
       }catch(e){}
@@ -1078,6 +1203,7 @@
     try{items=JSON.parse(localStorage.getItem("gwPurchaseHistory")||"[]");}catch(error){}
     if(!items.length){var empty=document.createElement("div");empty.className="history-empty";empty.textContent="No order requests saved yet. Your UPI checkout orders will appear here.";historyList.appendChild(empty);return;}
     items.forEach(function(item){historyList.appendChild(renderOrderRow(item,false));});
+    refreshLiveStatuses();
   }
   function bindAuthUI(){
     if(headerAuthBtn){
@@ -1136,34 +1262,40 @@
     picker.appendChild(tile);
   });
   var activeProduct=null;
+  function syncHeaderAuthVisibility(){
+    if(headerAuthBtn){
+      headerAuthBtn.style.display=homeView.hidden?"none":"";
+    }
+  }
   function openProduct(id){
     var card=document.getElementById(id);if(!card||!productDetail)return;
     if(activeProduct===id)return;if(activeProduct)restoreProduct();
     card.__homeSlot=document.createComment("game-card-slot");card.parentNode.insertBefore(card.__homeSlot,card);productDetail.appendChild(card);card.classList.add("product-detail-card");
     var packs=card.querySelector("details.uc-purchase");if(packs)packs.open=true;
     var title=card.querySelector("h3");if(productTitle)productTitle.textContent=title?title.textContent:"Game packs";
-    homeView.hidden=true;productView.hidden=false;activeProduct=id;window.scrollTo({top:0,behavior:"smooth"});
+    homeView.hidden=true;productView.hidden=false;activeProduct=id;syncHeaderAuthVisibility();window.scrollTo({top:0,behavior:"smooth"});
   }
   function restoreProduct(){
     if(activeProduct){var card=productDetail.querySelector(".game-card");if(card&&card.__homeSlot&&card.__homeSlot.parentNode){card.__homeSlot.parentNode.insertBefore(card,card.__homeSlot);card.__homeSlot.parentNode.removeChild(card.__homeSlot);delete card.__homeSlot;card.classList.remove("product-detail-card");var packs=card.querySelector("details.uc-purchase");if(packs)packs.open=false;}productDetail.innerHTML="";activeProduct=null;}
-    homeView.hidden=false;productView.hidden=true;
+    homeView.hidden=false;productView.hidden=true;syncHeaderAuthVisibility();
   }
   function showRoute(){
     var hash=window.location.hash,policyId=hash.slice(1),match=hash.match(/^#product-([a-z0-9-]+)$/i),policyTarget=document.getElementById(policyId);
     if(policyId==="purchase-history"){
-      restoreProduct();policyView.hidden=true;policySections.forEach(function(section){section.hidden=true;});extraView.hidden=true;extraSections.forEach(function(section){section.hidden=true;});homeView.hidden=true;productView.hidden=true;historyView.hidden=false;renderPurchaseHistory();window.scrollTo({top:0,behavior:"smooth"});return;
+      restoreProduct();policyView.hidden=true;policySections.forEach(function(section){section.hidden=true;});extraView.hidden=true;extraSections.forEach(function(section){section.hidden=true;});homeView.hidden=true;productView.hidden=true;historyView.hidden=false;syncHeaderAuthVisibility();renderPurchaseHistory();window.scrollTo({top:0,behavior:"smooth"});return;
     }
     historyView.hidden=true;
     var extraTarget=Array.from(extraSections).find(function(section){return section.id===policyId;});
     if(extraTarget){
-      restoreProduct();policyView.hidden=true;policySections.forEach(function(section){section.hidden=true;});extraView.hidden=false;extraSections.forEach(function(section){section.hidden=section!==extraTarget;});homeView.hidden=true;productView.hidden=true;if(extraPageTitle)extraPageTitle.textContent=extraTarget.querySelector("h2").textContent;if(paymentMethodsIntro)paymentMethodsIntro.hidden=policyId!=="payment-methods";window.scrollTo({top:0,behavior:"smooth"});return;
+      restoreProduct();policyView.hidden=true;policySections.forEach(function(section){section.hidden=true;});extraView.hidden=false;extraSections.forEach(function(section){section.hidden=section!==extraTarget;});homeView.hidden=true;productView.hidden=true;syncHeaderAuthVisibility();if(extraPageTitle)extraPageTitle.textContent=extraTarget.querySelector("h2").textContent;if(paymentMethodsIntro)paymentMethodsIntro.hidden=policyId!=="payment-methods";window.scrollTo({top:0,behavior:"smooth"});return;
     }
     extraView.hidden=true;extraSections.forEach(function(section){section.hidden=true;});
     if(policyTarget&&policyTarget.classList.contains("policy-section")){
-      restoreProduct();homeView.hidden=true;productView.hidden=true;policyView.hidden=false;policySections.forEach(function(section){section.hidden=section.id!==policyId;});window.scrollTo({top:0,behavior:"smooth"});return;
+      restoreProduct();homeView.hidden=true;productView.hidden=true;policyView.hidden=false;policySections.forEach(function(section){section.hidden=section.id!==policyId;});syncHeaderAuthVisibility();window.scrollTo({top:0,behavior:"smooth"});return;
     }
     policyView.hidden=true;policySections.forEach(function(section){section.hidden=true;});
     if(match)openProduct(match[1]);else restoreProduct();
+    syncHeaderAuthVisibility();
   }
   homeView.addEventListener("click",function(event){var tile=event.target.closest("[data-open-product]");if(!tile)return;event.preventDefault();var id=tile.getAttribute("data-open-product"),hash="#product-"+id;if(location.hash!==hash)history.pushState({},"",hash);openProduct(id);});
   root.querySelector("#back-to-games").addEventListener("click",function(){history.pushState({},"","#games");showRoute();window.scrollTo({top:0,behavior:"smooth"});});

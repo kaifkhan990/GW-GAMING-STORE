@@ -841,8 +841,6 @@
       </a>
       <nav class="top-nav" aria-label="Checkout navigation">
         <a class="nav-pill" href="index.html#games">← Store</a>
-        <button type="button" class="gw-auth-btn" id="checkoutAuthBtn"
-          style="min-height:34px;padding:0 10px;font-size:11px;">Login</button>
         <a class="nav-pill" href="https://wa.me/918450924466" target="_blank" rel="noopener noreferrer">Support</a>
       </nav>
     </header>
@@ -909,8 +907,8 @@
             </div>
             <div class="lookup-status" id="lookupStatus" aria-live="polite"></div>
           </div>
-          <div class="field">
-            <label for="contact">WhatsApp / Telegram Number (optional)</label>
+          <div class="field" id="contactField">
+            <label for="contact" id="contactLabel">WhatsApp / Telegram Number (optional)</label>
             <input type="text" id="contact" name="contact" placeholder="For order updates" />
           </div>
           <div class="game-note" id="gameNote"></div>
@@ -994,10 +992,10 @@
       // Live prices matched from https://www.gwgaming.store/
       CATALOG: {
         'PUBG Mobile': [
-          { name: '60 UC', price: 120 },
-          { name: '325 UC', price: 560 },
-          { name: '660 UC', price: 1060 },
-          { name: '1,800 UC', price: 2550 },
+          { name: '60 UC', price: 125 },
+          { name: '325 UC', price: 570 },
+          { name: '660 UC', price: 1080 },
+          { name: '1,800 UC', price: 2580 },
           { name: '3,850 UC', price: 4850 },
           { name: '8,100 UC', price: 9650 },
           { name: '16,200 UC', price: 19200 },
@@ -1015,15 +1013,14 @@
           { name: '1–50 RP Unlock', price: 740 },
           { name: '1–100 RP Unlock', price: 1150 },
           { name: '190 UC', price: 390 },
-          { name: '380 UC', price: 770 },
-          { name: '680 UC', price: 1120 },
-          { name: '1,360 UC', price: 2150 },
-          { name: '1,850 UC', price: 2650 },
-          { name: '2,010 UC', price: 2800 },
-          { name: '3,950 UC', price: 4950 },
-          { name: '8,300 UC', price: 9800 },
-          { name: '16,600 UC', price: 19500 },
-          { name: '24,900 UC', price: 28500 }
+          { name: '402 UC', price: 780 },
+          { name: '698 UC', price: 1120 },
+          { name: '1,396 UC', price: 2150 },
+          { name: '1,895 UC', price: 2650 },
+          { name: '4,039 UC', price: 4950 },
+          { name: '8,477 UC', price: 9800 },
+          { name: '16,950 UC', price: 19500 },
+          { name: '25,400 UC', price: 28500 }
         ],
         'Free Fire & Free Fire MAX': [
           { name: '100 Diamonds', price: 180 },
@@ -1114,6 +1111,28 @@
     let hasPrefilledUid = false;
     let verifiedPlayerName = '';
     let isLookingUp = false;
+
+    const contactLabelEl = document.getElementById('contactLabel');
+    const contactInputEl = document.getElementById('contact');
+
+    function isContactRequiredGame(gameName) {
+      return normalizeKey(gameName).indexOf('pubgkr') !== -1;
+    }
+
+    function updateContactRequirement() {
+      const req = isContactRequiredGame(selectedGame);
+      if (contactLabelEl) {
+        contactLabelEl.textContent = req
+          ? 'WhatsApp / Telegram Number * (Required for PUBG KR login)'
+          : 'WhatsApp / Telegram Number (optional)';
+      }
+      if (contactInputEl) {
+        contactInputEl.required = req;
+        contactInputEl.placeholder = req
+          ? 'Enter your WhatsApp / Telegram number (required)'
+          : 'For order updates';
+      }
+    }
 
     function supportsPlayerLookup(gameName) {
       const k = normalizeKey(gameName);
@@ -1238,6 +1257,7 @@
       applyModeUI();
       updateExpressNameUI();
       updateVerifyBtnVisibility();
+      updateContactRequirement();
     })();
 
     if (gameIdInput) {
@@ -1408,6 +1428,7 @@
           updateExpressNameUI();
           setLookupStatus('', '');
           updateVerifyBtnVisibility();
+          updateContactRequirement();
           renderGames();
           renderPacks();
           updateSummaryAndPayment();
@@ -1486,9 +1507,13 @@
       try {
         const history = JSON.parse(localStorage.getItem('gwPurchaseHistory') || '[]');
         history.unshift({
+          orderId: orderId,
           game: selectedGame,
           playerId: gameId,
-          pack: selectedPack.name + ' (' + formattedAmount + ') • Order ID: ' + orderId,
+          playerName: verifiedPlayerName,
+          pack: selectedPack.name,
+          amount: formattedAmount,
+          status: 'Pending',
           createdAt: Date.now()
         });
         localStorage.setItem('gwPurchaseHistory', JSON.stringify(history.slice(0, 50)));
@@ -1510,6 +1535,12 @@
       if (!gameId) {
         showStatus('err', 'कृपया अपना Game / Player ID डालें।');
         gameIdInput.focus();
+        return;
+      }
+
+      if (isContactRequiredGame(selectedGame) && !contact) {
+        showStatus('err', 'PUBG KR UC के लिए WhatsApp / Telegram नंबर ज़रूरी है (लॉगिन डिलीवरी के लिए हम आपसे यहीं संपर्क करेंगे)।');
+        if (contactInputEl) contactInputEl.focus();
         return;
       }
 
