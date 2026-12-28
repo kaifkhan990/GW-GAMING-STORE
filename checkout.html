@@ -820,6 +820,82 @@
     .footer-disclaimer {
       flex-basis: 100%;
     }
+
+    .pay-method-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pay-method-tab {
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1.5px solid var(--line);
+      border-radius: 11px;
+      background: #071322;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pay-method-tab.active {
+      border-color: var(--gold);
+      background: #ffc85a1c;
+      color: var(--gold);
+    }
+
+    .wallet-pay-panel {
+      padding: 15px;
+      border: 1px solid #ffc85a44;
+      border-radius: 13px;
+      background: #071322;
+      display: none;
+    }
+
+    .wallet-pay-panel.visible {
+      display: block;
+    }
+
+    .wallet-pay-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .wallet-pay-row strong {
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .wallet-pay-row.total strong {
+      color: var(--gold);
+      font-size: 17px;
+    }
+
+    .wallet-pay-warn {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid #ff9f9455;
+      border-radius: 10px;
+      background: #ff9f9414;
+      color: #ffd3ce;
+      font-size: 12px;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .wallet-pay-warn a {
+      color: var(--gold);
+      font-weight: 800;
+      text-decoration: underline;
+    }
   </style>
 </head>
 
@@ -914,10 +990,14 @@
           <div class="game-note" id="gameNote"></div>
         </section>
 
-        <!-- Step 4: UPI Payment -->
+        <!-- Step 4: UPI / Wallet Payment -->
         <section class="card" id="stepPayCard">
-          <div class="step-title"><span class="step-num" id="stepPayNum">4</span> Pay via UPI</div>
-          <div class="upi-box">
+          <div class="step-title"><span class="step-num" id="stepPayNum">4</span> <span id="stepPayTitle">Pay via UPI</span></div>
+          <div class="pay-method-tabs" id="payMethodTabs" style="display:none;">
+            <button type="button" class="pay-method-tab active" data-method="upi">UPI QR / App</button>
+            <button type="button" class="pay-method-tab" data-method="wallet">👛 GW Wallet (<span id="walletTabBal">₹0</span>)</button>
+          </div>
+          <div class="upi-box" id="upiBoxWrap">
             <div class="qr-wrap" id="qrContainer">
               <img id="fallbackQr" src="upi-qr.png" alt="UPI QR Code" style="display:none;" />
               <span class="qr-fallback-text" id="qrFallbackText">QR unavailable — copy UPI ID or tap Pay via UPI
@@ -935,6 +1015,14 @@
                 below. Never share your UPI PIN, OTP, or password.</p>
             </div>
           </div>
+          <div class="wallet-pay-panel" id="walletPayPanel">
+            <div class="wallet-pay-row"><span>Available Wallet Balance</span><strong id="walletAvailText">₹0</strong></div>
+            <div class="wallet-pay-row total"><span>Order Amount</span><strong id="walletOrderAmtText">₹0</strong></div>
+            <div class="wallet-pay-row"><span>Remaining After Order</span><strong id="walletAfterText">₹0</strong></div>
+            <div class="wallet-pay-warn" id="walletInsufficientWarn">
+              Balance kam hai. <a href="index.html#wallet">Wallet me paise add karein →</a> ya upar se <strong>UPI QR / App</strong> choose karein.
+            </div>
+          </div>
         </section>
 
         <!-- Step 5: UTR & Submit -->
@@ -944,7 +1032,7 @@
             <span>Selected Order</span>
             <strong id="orderSummary">-</strong>
           </div>
-          <div class="field">
+          <div class="field" id="utrFieldWrap">
             <label for="utr">12-Digit UPI UTR / Ref Number *</label>
             <input type="text" id="utr" name="utr" inputmode="numeric" autocomplete="off"
               placeholder="e.g. 435512345678" required />
@@ -1111,6 +1199,55 @@
     let hasPrefilledUid = false;
     let verifiedPlayerName = '';
     let isLookingUp = false;
+    let paymentMethod = 'upi';
+    let walletBalance = 0;
+    let walletLoaded = false;
+
+    const payMethodTabs = document.getElementById('payMethodTabs');
+    const walletTabBal = document.getElementById('walletTabBal');
+    const upiBoxWrap = document.getElementById('upiBoxWrap');
+    const walletPayPanel = document.getElementById('walletPayPanel');
+    const walletAvailText = document.getElementById('walletAvailText');
+    const walletOrderAmtText = document.getElementById('walletOrderAmtText');
+    const walletAfterText = document.getElementById('walletAfterText');
+    const walletInsufficientWarn = document.getElementById('walletInsufficientWarn');
+    const utrFieldWrap = document.getElementById('utrFieldWrap');
+    const stepPayTitle = document.getElementById('stepPayTitle');
+
+    function syncPaymentMethodUI() {
+      const useWallet = paymentMethod === 'wallet';
+      if (payMethodTabs) {
+        payMethodTabs.querySelectorAll('.pay-method-tab').forEach((t) => {
+          t.classList.toggle('active', t.getAttribute('data-method') === paymentMethod);
+        });
+      }
+      if (upiBoxWrap) upiBoxWrap.style.display = useWallet ? 'none' : '';
+      if (walletPayPanel) walletPayPanel.className = 'wallet-pay-panel' + (useWallet ? ' visible' : '');
+      if (utrFieldWrap) utrFieldWrap.style.display = useWallet ? 'none' : '';
+      if (utrInput) utrInput.required = !useWallet;
+      if (stepPayTitle) stepPayTitle.textContent = useWallet ? 'Pay via GW Wallet' : 'Pay via UPI';
+
+      const amt = selectedPack.price;
+      if (walletTabBal) walletTabBal.textContent = formatInr(walletBalance);
+      if (walletAvailText) walletAvailText.textContent = formatInr(walletBalance);
+      if (walletOrderAmtText) walletOrderAmtText.textContent = formatInr(amt);
+      if (walletAfterText) walletAfterText.textContent = formatInr(Math.max(0, walletBalance - amt));
+      const low = walletLoaded && walletBalance < amt;
+      if (walletInsufficientWarn) walletInsufficientWarn.style.display = (useWallet && low) ? 'block' : 'none';
+      if (!isSubmitting && submitBtn) {
+        submitBtn.textContent = useWallet ? ('Pay ' + formatInr(amt) + ' from Wallet') : 'Submit Order';
+      }
+    }
+
+    if (payMethodTabs) {
+      payMethodTabs.querySelectorAll('.pay-method-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          paymentMethod = tab.getAttribute('data-method') === 'wallet' ? 'wallet' : 'upi';
+          statusBox.className = 'status-box';
+          syncPaymentMethodUI();
+        });
+      });
+    }
 
     const contactLabelEl = document.getElementById('contactLabel');
     const contactInputEl = document.getElementById('contact');
@@ -1401,6 +1538,7 @@
       }
 
       renderQr(upiUrl);
+      syncPaymentMethodUI();
     }
 
     function renderGames() {
@@ -1531,6 +1669,7 @@
       const utr = utrInput.value.replace(/\D/g, '');
       const contact = form.contact.value.trim();
       const website = form.website.value;
+      const useWallet = paymentMethod === 'wallet';
 
       if (!gameId) {
         showStatus('err', 'कृपया अपना Game / Player ID डालें।');
@@ -1544,9 +1683,69 @@
         return;
       }
 
-      if (!/^\d{12}$/.test(utr)) {
+      if (!useWallet && !/^\d{12}$/.test(utr)) {
         showStatus('err', 'कृपया सही 12-अंकों का UPI UTR नंबर डालें।');
         utrInput.focus();
+        return;
+      }
+
+      if (useWallet) {
+        if (!window.GWAuth || !window.GWAuth.getUser()) {
+          showStatus('err', 'Wallet se pay karne ke liye pehle login karein.');
+          return;
+        }
+        if (walletLoaded && walletBalance < selectedPack.price) {
+          showStatus('err', 'Wallet balance kam hai. Add Money karein ya UPI QR choose karein.');
+          return;
+        }
+        const formattedAmountW = formatInr(selectedPack.price);
+        isSubmitting = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Processing Wallet Order...';
+        showStatus('loading', 'Wallet se payment verify ho rahi hai...');
+        try {
+          const wRes = await window.GWAuth.placeWalletOrder({
+            game: selectedGame,
+            pack: selectedPack.name,
+            gameId: gameId,
+            playerName: verifiedPlayerName,
+            contact: contact,
+            website: website
+          });
+          if (wRes && wRes.ok) {
+            if (typeof wRes.balance === 'number') walletBalance = wRes.balance;
+            saveLocalOrderHistory(wRes.orderId, gameId, formattedAmountW);
+            window.GWAuth.saveOrder({
+              orderId: wRes.orderId,
+              game: selectedGame,
+              pack: selectedPack.name,
+              gameId: gameId,
+              playerName: verifiedPlayerName,
+              amount: formattedAmountW,
+              utr: 'WALLET:' + (wRes.txnId || ''),
+              contact: contact
+            });
+            showStatus(
+              'ok',
+              '✅ Wallet se order place ho gaya! Order ID: ' + wRes.orderId + ' • Naya Wallet Balance: ' + formatInr(walletBalance)
+            );
+            form.contact.value = '';
+            if (!hasPrefilledUid) gameIdInput.value = '';
+            syncPaymentMethodUI();
+          } else {
+            if (wRes && typeof wRes.balance === 'number') {
+              walletBalance = wRes.balance;
+              syncPaymentMethodUI();
+            }
+            showStatus('err', '❌ ' + ((wRes && wRes.error) || 'Wallet order failed.'));
+          }
+        } catch {
+          showStatus('err', '❌ Network error. Please check My Wallet before retrying.');
+        } finally {
+          isSubmitting = false;
+          submitBtn.disabled = false;
+          syncPaymentMethodUI();
+        }
         return;
       }
 
@@ -1622,7 +1821,7 @@
       } finally {
         isSubmitting = false;
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Submit Order';
+        syncPaymentMethodUI();
       }
     });
 
@@ -1658,6 +1857,24 @@
             checkoutAuthBtn.className = 'gw-auth-btn';
             checkoutAuthBtn.textContent = 'Login';
           }
+        }
+        if (user) {
+          if (payMethodTabs) payMethodTabs.style.display = 'grid';
+          if (window.GWAuth.getWalletInfo) {
+            window.GWAuth.getWalletInfo().then((info) => {
+              if (info && info.ok) {
+                walletBalance = Number(info.balance) || 0;
+                walletLoaded = true;
+                syncPaymentMethodUI();
+              }
+            }).catch(() => { });
+          }
+        } else {
+          if (payMethodTabs) payMethodTabs.style.display = 'none';
+          paymentMethod = 'upi';
+          walletBalance = 0;
+          walletLoaded = false;
+          syncPaymentMethodUI();
         }
         if (user && !hasPrefilledUid && !gameIdInput.value.trim()) {
           window.GWAuth.getSavedPlayerIds().then((savedMap) => {

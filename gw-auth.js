@@ -35,6 +35,7 @@ const firebaseConfig = {
   measurementId: "G-SYQB4CDYN7"
 };
 
+const WALLET_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzaS7qQow82KhZTNocP0ex-J71t38cxhTfbdMi2xHEDvxTV-YtyuGkGna6AJiI9x4LgyQ/exec";
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
@@ -390,11 +391,55 @@ onAuthStateChanged(auth, async (user) => {
   notifyListeners();
 });
 
+async function getIdToken(forceRefresh = false) {
+  if (!currentUser) return "";
+  try {
+    return await currentUser.getIdToken(Boolean(forceRefresh));
+  } catch (err) {
+    return "";
+  }
+}
+
+async function callWalletApi(action, extraPayload = {}) {
+  const idToken = await getIdToken(false);
+  if (!idToken) {
+    return { ok: false, error: "Please login first to use GW Wallet." };
+  }
+  const body = Object.assign({}, extraPayload, { action, idToken });
+  const res = await fetch(WALLET_SCRIPT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(body)
+  });
+  const raw = await res.text();
+  try {
+    return JSON.parse(raw);
+  } catch (e) {
+    return { ok: false, error: "Unexpected server response. Please try again." };
+  }
+}
+
+async function getWalletInfo() {
+  return callWalletApi("walletInfo");
+}
+
+async function submitWalletTopup(amount, utr, website = "") {
+  return callWalletApi("walletTopup", { amount, utr, website });
+}
+
+async function placeWalletOrder(orderData) {
+  return callWalletApi("walletOrder", orderData);
+}
+
 window.GWAuth = {
   openAuthModal,
   closeModal,
   signOut,
   getUser: () => serializeUser(currentUser),
+  getIdToken,
+  getWalletInfo,
+  submitWalletTopup,
+  placeWalletOrder,
   saveOrder,
   getOrders,
   savePlayerId,
