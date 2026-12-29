@@ -893,6 +893,17 @@
   #topup-store .side-menu-links a.menu-wallet-item{border-color:#66d8ff33;background:#66d8ff0d}
   #topup-store .side-menu-links a.menu-wallet-item:hover{border-color:#ffc85a66;background:#ffc85a12;color:var(--gold)}
   #topup-store .side-menu-sep{height:1px;background:#ffffff14;margin:4px 4px}
+  #topup-store .wallet-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px}
+  #topup-store .wallet-mode-tab{min-height:42px;padding:8px 10px;border:1.5px solid #263b55;border-radius:11px;background:#071322;color:#a8b6c8;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
+  #topup-store .wallet-mode-tab.active{border-color:#68e0a2;background:#68e0a21c;color:#9bf0c5}
+  #topup-store .wallet-ekqr-box{padding:14px;border:1px solid #68e0a255;border-radius:13px;background:radial-gradient(circle at 95% 0%,#68e0a21f,transparent 55%),#071322;margin:12px 0 14px}
+  #topup-store .wallet-ekqr-box strong{display:block;color:#9bf0c5;font-size:13px;margin-bottom:4px}
+  #topup-store .wallet-ekqr-box p{margin:0;color:#b8c7da;font-size:12px;line-height:1.5}
+  #topup-store .wallet-guide{margin:12px 0 14px;padding:12px 13px;border:1px solid #ffc85a55;border-radius:12px;background:#ffc85a12;color:#f3e4c2;font-size:12px;line-height:1.55}
+  #topup-store .wallet-guide strong{display:block;color:#ffc85a;font-size:12px;margin-bottom:5px}
+  #topup-store .wallet-guide ul{margin:0 0 8px 16px;padding:0}
+  #topup-store .wallet-guide li{margin-bottom:3px}
+  #topup-store .wallet-guide .no-gpay{padding:6px 9px;border-radius:8px;background:#ff9f9424;border:1px solid #ff9f9466;color:#ffd3ce;font-weight:800;font-size:12px}
 </style>
 <div id="topup-store">
     <header class="topbar">
@@ -1479,6 +1490,10 @@
             only.</div>
           <div class="wallet-card">
             <h3>Add Money via UPI</h3>
+            <div class="wallet-mode-tabs" id="wallet-mode-tabs">
+              <button type="button" class="wallet-mode-tab active" data-wmode="ekqr">⚡ Instant Auto-Pay</button>
+              <button type="button" class="wallet-mode-tab" data-wmode="manual">Manual UPI / UTR</button>
+            </div>
             <div class="wallet-presets" id="wallet-presets">
               <button type="button" class="wallet-preset" data-amt="100">₹100</button>
               <button type="button" class="wallet-preset" data-amt="200">₹200</button>
@@ -1492,7 +1507,11 @@
                 <input type="text" id="wallet-amount-input" inputmode="numeric" value="500" autocomplete="off"
                   placeholder="Enter amount in INR">
               </div>
-              <div class="wallet-upi-grid">
+              <div class="wallet-ekqr-box" id="wallet-ekqr-box">
+                <strong>⚡ Auto Credit via ekQR</strong>
+                <p>No UTR needed! Tap below, pay via Paytm / PhonePe / any UPI app, and your wallet balance updates automatically.</p>
+              </div>
+              <div class="wallet-upi-grid" id="wallet-manual-qr-grid" style="display:none;">
                 <div class="wallet-qr-box" id="wallet-qr-box">
                   <img id="wallet-fallback-qr" src="upi-qr.png" alt="UPI QR Code" style="display:none;">
                 </div>
@@ -1505,15 +1524,24 @@
                   <a class="btn btn-primary" id="wallet-upi-link" href="#" style="width:100%;">Pay via UPI App</a>
                 </div>
               </div>
-              <div class="wallet-field">
+              <div class="wallet-field" id="wallet-utr-wrap" style="display:none;">
                 <label for="wallet-utr-input">12-Digit UPI UTR / Ref Number *</label>
                 <input type="text" id="wallet-utr-input" inputmode="numeric" maxlength="12" autocomplete="off"
                   placeholder="e.g. 435512345678">
               </div>
+              <div class="wallet-guide">
+                <strong>Payment Guide:</strong>
+                <ul>
+                  <li>When you scan QR using a single phone from Gallery, maximum payment per transaction is <strong>₹2,000</strong>.</li>
+                  <li>For higher amounts, scan &amp; pay using another phone’s UPI app camera.</li>
+                  <li>Or add money to your wallet multiple times and pay via wallet balance.</li>
+                </ul>
+                <div class="no-gpay">⚠️ GPay Not Supported — Use any other UPI app (Paytm, PhonePe, etc.).</div>
+              </div>
               <input type="text" id="wallet-hp" style="position:absolute;left:-9999px;opacity:0;" tabindex="-1"
                 autocomplete="off">
               <button type="submit" class="btn btn-primary" id="wallet-submit-btn"
-                style="width:100%;min-height:46px;">Submit Top-up Request</button>
+                style="width:100%;min-height:46px;">⚡ Pay ₹500 via Auto UPI</button>
               <div class="wallet-status" id="wallet-status-box" role="status" aria-live="polite"></div>
             </form>
           </div>
@@ -1994,14 +2022,71 @@
             navigator.clipboard.writeText(walletUpiId).then(function () { walletCopyUpi.textContent = "Copied!"; setTimeout(function () { walletCopyUpi.textContent = "Copy"; }, 1400); }).catch(function () { });
           }
         });
+        var walletMode = "ekqr";
+        var walletModeTabs = root.querySelector("#wallet-mode-tabs");
+        var walletEkqrBox = root.querySelector("#wallet-ekqr-box");
+        var walletManualQrGrid = root.querySelector("#wallet-manual-qr-grid");
+        var walletUtrWrap = root.querySelector("#wallet-utr-wrap");
+        function syncWalletModeUI() {
+          var isEkqr = walletMode === "ekqr";
+          if (walletModeTabs) {
+            walletModeTabs.querySelectorAll(".wallet-mode-tab").forEach(function (t) {
+              t.classList.toggle("active", t.getAttribute("data-wmode") === walletMode);
+            });
+          }
+          if (walletEkqrBox) walletEkqrBox.style.display = isEkqr ? "" : "none";
+          if (walletManualQrGrid) walletManualQrGrid.style.display = isEkqr ? "none" : "";
+          if (walletUtrWrap) walletUtrWrap.style.display = isEkqr ? "none" : "";
+          if (walletSubmitBtn && !walletTopupBusy) {
+            var a = Math.max(50, Math.min(50000, parseInt((walletAmtInput && walletAmtInput.value || "500").replace(/\D/g, ""), 10) || 500));
+            walletSubmitBtn.textContent = isEkqr ? ("⚡ Pay " + fmtInr(a) + " via Auto UPI") : "Submit Top-up Request";
+          }
+        }
+        if (walletModeTabs) {
+          walletModeTabs.querySelectorAll(".wallet-mode-tab").forEach(function (t) {
+            t.addEventListener("click", function () {
+              walletMode = t.getAttribute("data-wmode") === "manual" ? "manual" : "ekqr";
+              setWalletStatus("", "");
+              syncWalletModeUI();
+            });
+          });
+        }
+        if (walletAmtInput) walletAmtInput.addEventListener("input", function () { syncWalletModeUI(); });
+        root.querySelectorAll("#wallet-presets .wallet-preset").forEach(function (btn) {
+          btn.addEventListener("click", function () { syncWalletModeUI(); });
+        });
+        syncWalletModeUI();
+
         if (walletTopupForm) walletTopupForm.addEventListener("submit", async function (e) {
           e.preventDefault();
           if (walletTopupBusy) return;
           var amt = parseInt((walletAmtInput && walletAmtInput.value || "").replace(/\D/g, ""), 10);
           var utr = (walletUtrInput && walletUtrInput.value || "").replace(/\D/g, "");
           if (!amt || amt < 50 || amt > 50000) { setWalletStatus("err", "Enter an amount between ₹50 and ₹50,000."); return; }
-          if (!/^\d{12}$/.test(utr)) { setWalletStatus("err", "Enter a valid 12-digit UPI UTR number."); return; }
           if (!window.GWAuth || !window.GWAuth.getUser()) { setWalletStatus("err", "Please login first."); return; }
+
+          if (walletMode === "ekqr") {
+            walletTopupBusy = true;
+            if (walletSubmitBtn) { walletSubmitBtn.disabled = true; walletSubmitBtn.textContent = "Creating Secure Payment..."; }
+            setWalletStatus("loading", "Secure Auto UPI payment page ban raha hai...");
+            try {
+              var eRes = await window.GWAuth.createEkqrWalletTopup(amt, walletHp ? walletHp.value : "");
+              if (eRes && eRes.ok && eRes.paymentUrl) {
+                setWalletStatus("ok", "Redirecting to Auto UPI payment page...");
+                window.location.href = eRes.paymentUrl;
+                return;
+              }
+              setWalletStatus("err", "❌ " + ((eRes && eRes.error) || "Auto UPI unavailable right now. Use Manual UPI / UTR tab."));
+            } catch (err) {
+              setWalletStatus("err", "❌ Network error. Please try again or use Manual UPI / UTR.");
+            } finally {
+              walletTopupBusy = false;
+              if (walletSubmitBtn) { walletSubmitBtn.disabled = false; syncWalletModeUI(); }
+            }
+            return;
+          }
+
+          if (!/^\d{12}$/.test(utr)) { setWalletStatus("err", "Enter a valid 12-digit UPI UTR number."); return; }
           walletTopupBusy = true;
           if (walletSubmitBtn) { walletSubmitBtn.disabled = true; walletSubmitBtn.textContent = "Submitting..."; }
           setWalletStatus("loading", "Submitting top-up request...");
@@ -2018,9 +2103,56 @@
             setWalletStatus("err", "❌ Network error. Please try again.");
           } finally {
             walletTopupBusy = false;
-            if (walletSubmitBtn) { walletSubmitBtn.disabled = false; walletSubmitBtn.textContent = "Submit Top-up Request"; }
+            if (walletSubmitBtn) { walletSubmitBtn.disabled = false; syncWalletModeUI(); }
           }
         });
+
+        (function checkWalletEkqrReturn() {
+          if (typeof URLSearchParams !== "function") return;
+          var sp = new URLSearchParams(window.location.search || "");
+          var txn = (sp.get("ekqr_txn") || "").trim();
+          if (!txn) return;
+          if (window.location.hash !== "#wallet") {
+            try { history.replaceState({}, "", window.location.pathname + window.location.search + "#wallet"); } catch (e) {}
+          }
+          setTimeout(function () {
+            if (typeof showRoute === "function") showRoute();
+            setWalletStatus("loading", "⏳ Verifying your Auto UPI wallet top-up (" + txn + ")...");
+            var tries = 0;
+            function poll() {
+              tries++;
+              var apiUrl = "https://script.google.com/macros/s/AKfycbzaS7qQow82KhZTNocP0ex-J71t38cxhTfbdMi2xHEDvxTV-YtyuGkGna6AJiI9x4LgyQ/exec";
+              fetch(apiUrl, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ action: "ekqrVerify", clientTxnId: txn })
+              }).then(function (r) { return r.text(); }).then(function (t) {
+                var d = null;
+                try { d = JSON.parse(t); } catch (e) { d = null; }
+                if (d && d.ok && d.paid) {
+                  setWalletStatus("ok", "✅ " + (d.amount || "") + " added to your GW Wallet! Ref: " + (d.txnId || txn));
+                  if (typeof d.balance === "number" && walletBalanceText) walletBalanceText.textContent = fmtInr(d.balance);
+                  try { history.replaceState({}, "", window.location.pathname + "#wallet"); } catch (e) {}
+                  loadWalletView();
+                  return;
+                }
+                if (d && d.status === "failed") {
+                  setWalletStatus("err", "❌ Wallet top-up failed or cancelled. Please try again.");
+                  return;
+                }
+                if (tries < 8) {
+                  setWalletStatus("loading", "⏳ Confirming wallet top-up (" + tries + "/8)...");
+                  setTimeout(poll, 3000);
+                } else {
+                  setWalletStatus("err", "⏳ Confirmation delayed for " + txn + ". Refresh in a minute or contact WhatsApp support.");
+                }
+              }).catch(function () {
+                if (tries < 8) setTimeout(poll, 3000);
+              });
+            }
+            poll();
+          }, 400);
+        })();
         function bindAuthUI() {
           if (headerAuthBtn) {
             headerAuthBtn.addEventListener("click", function () {

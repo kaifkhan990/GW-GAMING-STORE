@@ -431,6 +431,24 @@ async function placeWalletOrder(orderData) {
   return callWalletApi("walletOrder", orderData);
 }
 
+async function createEkqrWalletTopup(amount, website = "") {
+  return callWalletApi("ekqrCreateWalletTopup", { amount, website });
+}
+
+async function verifyEkqrTxn(clientTxnId) {
+  const res = await fetch(WALLET_SCRIPT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "ekqrVerify", clientTxnId })
+  });
+  const raw = await res.text();
+  try {
+    return JSON.parse(raw);
+  } catch (e) {
+    return { ok: false, error: "Unexpected server response." };
+  }
+}
+
 window.GWAuth = {
   openAuthModal,
   closeModal,
@@ -440,6 +458,8 @@ window.GWAuth = {
   getWalletInfo,
   submitWalletTopup,
   placeWalletOrder,
+  createEkqrWalletTopup,
+  verifyEkqrTxn,
   saveOrder,
   getOrders,
   savePlayerId,

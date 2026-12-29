@@ -896,6 +896,114 @@
       font-weight: 800;
       text-decoration: underline;
     }
+
+    .payment-guide {
+      margin: 12px 0 0;
+      padding: 12px 13px;
+      border: 1px solid #ffc85a55;
+      border-radius: 12px;
+      background: rgba(255, 200, 90, 0.08);
+      color: #f3e4c2;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .payment-guide strong {
+      display: block;
+      color: var(--gold);
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .payment-guide ul {
+      margin: 0 0 8px 16px;
+      padding: 0;
+    }
+
+    .payment-guide li {
+      margin-bottom: 3px;
+    }
+
+    .payment-guide .no-gpay {
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: rgba(255, 159, 148, 0.16);
+      border: 1px solid rgba(255, 159, 148, 0.45);
+      color: #ffd3ce;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .ekqr-panel {
+      padding: 16px;
+      border: 1px solid rgba(104, 224, 162, 0.45);
+      border-radius: 14px;
+      background: radial-gradient(circle at 95% 0%, rgba(104, 224, 162, 0.14), transparent 55%), #071322;
+      display: none;
+    }
+
+    .ekqr-panel.visible {
+      display: block;
+    }
+
+    .ekqr-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 99px;
+      border: 1px solid rgba(104, 224, 162, 0.45);
+      background: rgba(104, 224, 162, 0.12);
+      color: #9bf0c5;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .ekqr-amt {
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.1;
+      margin: 2px 0 6px;
+    }
+
+    .ekqr-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .ekqr-return-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 14px 15px;
+      border-radius: 14px;
+      border: 1px solid rgba(102, 216, 255, 0.45);
+      background: rgba(102, 216, 255, 0.12);
+      color: #d2f1ff;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+
+    .ekqr-return-banner.visible {
+      display: block;
+    }
+
+    .ekqr-return-banner.ok {
+      border-color: rgba(104, 224, 162, 0.55);
+      background: rgba(104, 224, 162, 0.15);
+      color: #d6fce8;
+    }
+
+    .ekqr-return-banner.err {
+      border-color: rgba(255, 159, 148, 0.55);
+      background: rgba(255, 159, 148, 0.15);
+      color: #ffd3ce;
+    }
   </style>
 </head>
 
@@ -928,6 +1036,8 @@
         <p id="heroSubtitle">Select your game and pack, pay via UPI QR or app, then submit the 12-digit UTR number for
           fast verification and delivery.</p>
       </div>
+
+      <div class="ekqr-return-banner" id="ekqrReturnBanner" role="status" aria-live="polite"></div>
 
       <section class="express-card" id="expressCard" aria-label="Selected order summary">
         <div class="express-head">
@@ -992,12 +1102,18 @@
 
         <!-- Step 4: UPI / Wallet Payment -->
         <section class="card" id="stepPayCard">
-          <div class="step-title"><span class="step-num" id="stepPayNum">4</span> <span id="stepPayTitle">Pay via UPI</span></div>
-          <div class="pay-method-tabs" id="payMethodTabs" style="display:none;">
-            <button type="button" class="pay-method-tab active" data-method="upi">UPI QR / App</button>
-            <button type="button" class="pay-method-tab" data-method="wallet">👛 GW Wallet (<span id="walletTabBal">₹0</span>)</button>
+          <div class="step-title"><span class="step-num" id="stepPayNum">4</span> <span id="stepPayTitle">Pay via Auto UPI</span></div>
+          <div class="pay-method-tabs" id="payMethodTabs" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));">
+            <button type="button" class="pay-method-tab active" data-method="ekqr">⚡ Auto UPI</button>
+            <button type="button" class="pay-method-tab" data-method="upi">Manual UTR</button>
+            <button type="button" class="pay-method-tab" data-method="wallet" id="walletTabBtn" style="display:none;">👛 Wallet (<span id="walletTabBal">₹0</span>)</button>
           </div>
-          <div class="upi-box" id="upiBoxWrap">
+          <div class="ekqr-panel visible" id="ekqrPanel">
+            <span class="ekqr-badge">● Instant Auto-Verify · No UTR Needed</span>
+            <div class="ekqr-amt" id="ekqrAmountText">₹0</div>
+            <p class="ekqr-sub">Tap below to open the secure UPI payment page. As soon as you pay, your order is automatically verified &amp; sent to our team!</p>
+          </div>
+          <div class="upi-box" id="upiBoxWrap" style="display:none;">
             <div class="qr-wrap" id="qrContainer">
               <img id="fallbackQr" src="upi-qr.png" alt="UPI QR Code" style="display:none;" />
               <span class="qr-fallback-text" id="qrFallbackText">QR unavailable — copy UPI ID or tap Pay via UPI
@@ -1011,8 +1127,7 @@
                 <button type="button" class="btn-small" id="copyUpiBtn">Copy UPI ID</button>
               </div>
               <a href="#" class="btn-upi" id="upiPayBtn">Pay via UPI App</a>
-              <p class="hint">Scan the QR or tap the button on mobile. After paying, enter the 12-digit UTR number
-                below. Never share your UPI PIN, OTP, or password.</p>
+              <p class="hint">Backup manual method: scan the QR or tap the button on mobile, then enter the 12-digit UTR number below. Never share your UPI PIN, OTP, or password.</p>
             </div>
           </div>
           <div class="wallet-pay-panel" id="walletPayPanel">
@@ -1020,8 +1135,17 @@
             <div class="wallet-pay-row total"><span>Order Amount</span><strong id="walletOrderAmtText">₹0</strong></div>
             <div class="wallet-pay-row"><span>Remaining After Order</span><strong id="walletAfterText">₹0</strong></div>
             <div class="wallet-pay-warn" id="walletInsufficientWarn">
-              Balance kam hai. <a href="index.html#wallet">Wallet me paise add karein →</a> ya upar se <strong>UPI QR / App</strong> choose karein.
+              Balance kam hai. <a href="index.html#wallet">Wallet me paise add karein →</a> ya upar se <strong>⚡ Auto UPI</strong> choose karein.
             </div>
+          </div>
+          <div class="payment-guide" id="paymentGuideBox">
+            <strong>Payment Guide:</strong>
+            <ul>
+              <li>When you scan QR using a single phone from Gallery, maximum payment per transaction is <strong>₹2,000</strong>.</li>
+              <li>For higher amounts, scan &amp; pay using another phone’s UPI app camera.</li>
+              <li>Or add money to your wallet multiple times and pay via wallet balance.</li>
+            </ul>
+            <div class="no-gpay">⚠️ GPay Not Supported — Use any other UPI app (Paytm, PhonePe, etc.).</div>
           </div>
         </section>
 
@@ -1199,12 +1323,17 @@
     let hasPrefilledUid = false;
     let verifiedPlayerName = '';
     let isLookingUp = false;
-    let paymentMethod = 'upi';
+    let paymentMethod = 'ekqr';
     let walletBalance = 0;
     let walletLoaded = false;
 
     const payMethodTabs = document.getElementById('payMethodTabs');
+    const walletTabBtn = document.getElementById('walletTabBtn');
     const walletTabBal = document.getElementById('walletTabBal');
+    const ekqrPanel = document.getElementById('ekqrPanel');
+    const ekqrAmountText = document.getElementById('ekqrAmountText');
+    const ekqrReturnBanner = document.getElementById('ekqrReturnBanner');
+    const paymentGuideBox = document.getElementById('paymentGuideBox');
     const upiBoxWrap = document.getElementById('upiBoxWrap');
     const walletPayPanel = document.getElementById('walletPayPanel');
     const walletAvailText = document.getElementById('walletAvailText');
@@ -1215,19 +1344,26 @@
     const stepPayTitle = document.getElementById('stepPayTitle');
 
     function syncPaymentMethodUI() {
+      const useEkqr = paymentMethod === 'ekqr';
       const useWallet = paymentMethod === 'wallet';
+      const useManual = paymentMethod === 'upi';
       if (payMethodTabs) {
         payMethodTabs.querySelectorAll('.pay-method-tab').forEach((t) => {
           t.classList.toggle('active', t.getAttribute('data-method') === paymentMethod);
         });
       }
-      if (upiBoxWrap) upiBoxWrap.style.display = useWallet ? 'none' : '';
+      if (ekqrPanel) ekqrPanel.className = 'ekqr-panel' + (useEkqr ? ' visible' : '');
+      if (upiBoxWrap) upiBoxWrap.style.display = useManual ? '' : 'none';
       if (walletPayPanel) walletPayPanel.className = 'wallet-pay-panel' + (useWallet ? ' visible' : '');
-      if (utrFieldWrap) utrFieldWrap.style.display = useWallet ? 'none' : '';
-      if (utrInput) utrInput.required = !useWallet;
-      if (stepPayTitle) stepPayTitle.textContent = useWallet ? 'Pay via GW Wallet' : 'Pay via UPI';
+      if (paymentGuideBox) paymentGuideBox.style.display = useWallet ? 'none' : '';
+      if (utrFieldWrap) utrFieldWrap.style.display = useManual ? '' : 'none';
+      if (utrInput) utrInput.required = useManual;
+      if (stepPayTitle) {
+        stepPayTitle.textContent = useWallet ? 'Pay via GW Wallet' : (useEkqr ? 'Pay via Auto UPI' : 'Pay via Manual UPI');
+      }
 
       const amt = selectedPack.price;
+      if (ekqrAmountText) ekqrAmountText.textContent = formatInr(amt);
       if (walletTabBal) walletTabBal.textContent = formatInr(walletBalance);
       if (walletAvailText) walletAvailText.textContent = formatInr(walletBalance);
       if (walletOrderAmtText) walletOrderAmtText.textContent = formatInr(amt);
@@ -1235,14 +1371,17 @@
       const low = walletLoaded && walletBalance < amt;
       if (walletInsufficientWarn) walletInsufficientWarn.style.display = (useWallet && low) ? 'block' : 'none';
       if (!isSubmitting && submitBtn) {
-        submitBtn.textContent = useWallet ? ('Pay ' + formatInr(amt) + ' from Wallet') : 'Submit Order';
+        if (useWallet) submitBtn.textContent = 'Pay ' + formatInr(amt) + ' from Wallet';
+        else if (useEkqr) submitBtn.textContent = '⚡ Pay ' + formatInr(amt) + ' via Auto UPI';
+        else submitBtn.textContent = 'Submit Order';
       }
     }
 
     if (payMethodTabs) {
       payMethodTabs.querySelectorAll('.pay-method-tab').forEach((tab) => {
         tab.addEventListener('click', () => {
-          paymentMethod = tab.getAttribute('data-method') === 'wallet' ? 'wallet' : 'upi';
+          const m = tab.getAttribute('data-method');
+          paymentMethod = (m === 'wallet' || m === 'upi' || m === 'ekqr') ? m : 'ekqr';
           statusBox.className = 'status-box';
           syncPaymentMethodUI();
         });
@@ -1669,6 +1808,7 @@
       const utr = utrInput.value.replace(/\D/g, '');
       const contact = form.contact.value.trim();
       const website = form.website.value;
+      const useEkqr = paymentMethod === 'ekqr';
       const useWallet = paymentMethod === 'wallet';
 
       if (!gameId) {
@@ -1680,6 +1820,50 @@
       if (isContactRequiredGame(selectedGame) && !contact) {
         showStatus('err', 'PUBG KR UC के लिए WhatsApp / Telegram नंबर ज़रूरी है (लॉगिन डिलीवरी के लिए हम आपसे यहीं संपर्क करेंगे)।');
         if (contactInputEl) contactInputEl.focus();
+        return;
+      }
+
+      if (useEkqr) {
+        isSubmitting = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Creating Secure Payment...';
+        showStatus('loading', 'Secure Auto UPI payment page ban raha hai, please wait...');
+        try {
+          let idToken = '';
+          if (window.GWAuth && window.GWAuth.getIdToken && window.GWAuth.getUser()) {
+            idToken = await window.GWAuth.getIdToken(false);
+          }
+          const eRes = await fetch(CONFIG.SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'ekqrCreateOrder',
+              game: selectedGame,
+              pack: selectedPack.name,
+              gameId: gameId,
+              playerName: verifiedPlayerName,
+              contact: contact,
+              userEmail: (window.GWAuth && window.GWAuth.getUser() && window.GWAuth.getUser().email) || '',
+              idToken: idToken,
+              website: website
+            })
+          });
+          const eText = await eRes.text();
+          let eData = null;
+          try { eData = JSON.parse(eText); } catch { eData = null; }
+          if (eData && eData.ok && eData.paymentUrl) {
+            showStatus('ok', 'Redirecting to Auto UPI payment page...');
+            window.location.href = eData.paymentUrl;
+            return;
+          }
+          showStatus('err', '❌ ' + ((eData && eData.error) || 'Auto UPI unavailable right now. Please tap "Manual UTR" tab to pay.'));
+        } catch {
+          showStatus('err', '❌ Network error. Please try again or use "Manual UTR" backup tab.');
+        } finally {
+          isSubmitting = false;
+          submitBtn.disabled = false;
+          syncPaymentMethodUI();
+        }
         return;
       }
 
@@ -1859,7 +2043,8 @@
           }
         }
         if (user) {
-          if (payMethodTabs) payMethodTabs.style.display = 'grid';
+          if (walletTabBtn) walletTabBtn.style.display = '';
+          if (payMethodTabs) payMethodTabs.style.gridTemplateColumns = 'repeat(3,minmax(0,1fr))';
           if (window.GWAuth.getWalletInfo) {
             window.GWAuth.getWalletInfo().then((info) => {
               if (info && info.ok) {
@@ -1870,8 +2055,9 @@
             }).catch(() => { });
           }
         } else {
-          if (payMethodTabs) payMethodTabs.style.display = 'none';
-          paymentMethod = 'upi';
+          if (walletTabBtn) walletTabBtn.style.display = 'none';
+          if (payMethodTabs) payMethodTabs.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))';
+          if (paymentMethod === 'wallet') paymentMethod = 'ekqr';
           walletBalance = 0;
           walletLoaded = false;
           syncPaymentMethodUI();
@@ -1892,6 +2078,99 @@
     }
     if (window.GWAuth) bindCheckoutAuth();
     else window.addEventListener('gw-auth-ready', bindCheckoutAuth, { once: true });
+
+    // Auto-verify returning ekQR payment (?ekqr_txn=EKO-...)
+    (function checkEkqrReturn() {
+      if (typeof URLSearchParams !== 'function' || !ekqrReturnBanner) return;
+      const params = new URLSearchParams(window.location.search || '');
+      const txnId = (params.get('ekqr_txn') || '').trim();
+      if (!txnId) return;
+
+      ekqrReturnBanner.className = 'ekqr-return-banner visible';
+      ekqrReturnBanner.textContent = '⏳ Verifying your Auto UPI payment (' + txnId + ')... please wait.';
+
+      let attempts = 0;
+      const maxAttempts = 8;
+
+      async function poll() {
+        attempts++;
+        try {
+          const res = await fetch(CONFIG.SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'ekqrVerify', clientTxnId: txnId })
+          });
+          const raw = await res.text();
+          let data = null;
+          try { data = JSON.parse(raw); } catch { data = null; }
+          if (data && data.ok && data.paid) {
+            const ordId = data.orderId || data.ref || txnId;
+            ekqrReturnBanner.className = 'ekqr-return-banner visible ok';
+            ekqrReturnBanner.textContent = '✅ Payment Verified! Order ID: ' + ordId + ' (' + (data.game || '') + ' ' + (data.pack || '') + ' • ' + (data.amount || '') + '). Top-up will be delivered shortly!';
+            try {
+              const history = JSON.parse(localStorage.getItem('gwPurchaseHistory') || '[]');
+              if (!history.some((h) => h.orderId === ordId)) {
+                history.unshift({
+                  orderId: ordId,
+                  game: data.game || selectedGame,
+                  playerId: data.gameId || '',
+                  playerName: data.playerName || '',
+                  pack: data.pack || selectedPack.name,
+                  amount: data.amount || formatInr(selectedPack.price),
+                  status: 'Pending',
+                  createdAt: Date.now()
+                });
+                localStorage.setItem('gwPurchaseHistory', JSON.stringify(history.slice(0, 50)));
+              }
+            } catch { }
+            const saveCloud = () => {
+              if (window.GWAuth && window.GWAuth.getUser() && window.GWAuth.saveOrder) {
+                window.GWAuth.saveOrder({
+                  orderId: ordId,
+                  game: data.game || selectedGame,
+                  pack: data.pack || selectedPack.name,
+                  gameId: data.gameId || '',
+                  playerName: data.playerName || '',
+                  amount: data.amount || formatInr(selectedPack.price),
+                  utr: 'EKQR:' + (data.upiTxnId || txnId),
+                  contact: data.contact || ''
+                });
+              }
+            };
+            if (window.GWAuth && window.GWAuth.getUser()) saveCloud();
+            else window.addEventListener('gw-auth-ready', () => setTimeout(saveCloud, 800), { once: true });
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState({}, '', window.location.pathname);
+            }
+            return;
+          }
+          if (data && data.status === 'failed') {
+            ekqrReturnBanner.className = 'ekqr-return-banner visible err';
+            ekqrReturnBanner.textContent = '❌ Payment was not completed (' + (data.message || 'Cancelled/Failed') + '). You can try again or use Manual UTR.';
+            return;
+          }
+          if (data && data.ok === false && !data.notFound) {
+            ekqrReturnBanner.className = 'ekqr-return-banner visible err';
+            ekqrReturnBanner.textContent = '❌ ' + (data.error || 'Could not verify payment. Contact WhatsApp support.');
+            return;
+          }
+          if (attempts < maxAttempts) {
+            ekqrReturnBanner.textContent = '⏳ Confirming payment with bank (' + attempts + '/' + maxAttempts + ')...';
+            setTimeout(poll, 3000);
+          } else {
+            ekqrReturnBanner.className = 'ekqr-return-banner visible err';
+            ekqrReturnBanner.textContent = '⏳ Confirmation delayed for ' + txnId + '. If amount was deducted, refresh this page in a minute or share ' + txnId + ' on WhatsApp.';
+          }
+        } catch {
+          if (attempts < maxAttempts) setTimeout(poll, 3000);
+          else {
+            ekqrReturnBanner.className = 'ekqr-return-banner visible err';
+            ekqrReturnBanner.textContent = 'Network issue while verifying ' + txnId + '. Please refresh in a moment.';
+          }
+        }
+      }
+      poll();
+    })();
   </script>
   <script type="module" src="gw-auth.js"></script>
 </body>
