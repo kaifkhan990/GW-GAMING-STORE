@@ -2110,7 +2110,7 @@
         (function checkWalletEkqrReturn() {
           if (typeof URLSearchParams !== "function") return;
           var sp = new URLSearchParams(window.location.search || "");
-          var txn = (sp.get("ekqr_txn") || "").trim();
+          var txn = (sp.get("ekqr_txn") || sp.get("client_txn_id") || "").trim();
           if (!txn) return;
           if (window.location.hash !== "#wallet") {
             try { history.replaceState({}, "", window.location.pathname + window.location.search + "#wallet"); } catch (e) {}

@@ -1102,16 +1102,20 @@
 
         <!-- Step 4: UPI / Wallet Payment -->
         <section class="card" id="stepPayCard">
-          <div class="step-title"><span class="step-num" id="stepPayNum">4</span> <span id="stepPayTitle">Pay via Auto UPI</span></div>
-          <div class="pay-method-tabs" id="payMethodTabs" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));">
+          <div class="step-title"><span class="step-num" id="stepPayNum">4</span> <span id="stepPayTitle">Pay via Auto
+              UPI</span></div>
+          <div class="pay-method-tabs" id="payMethodTabs"
+            style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));">
             <button type="button" class="pay-method-tab active" data-method="ekqr">⚡ Auto UPI</button>
             <button type="button" class="pay-method-tab" data-method="upi">Manual UTR</button>
-            <button type="button" class="pay-method-tab" data-method="wallet" id="walletTabBtn" style="display:none;">👛 Wallet (<span id="walletTabBal">₹0</span>)</button>
+            <button type="button" class="pay-method-tab" data-method="wallet" id="walletTabBtn" style="display:none;">👛
+              Wallet (<span id="walletTabBal">₹0</span>)</button>
           </div>
           <div class="ekqr-panel visible" id="ekqrPanel">
             <span class="ekqr-badge">● Instant Auto-Verify · No UTR Needed</span>
             <div class="ekqr-amt" id="ekqrAmountText">₹0</div>
-            <p class="ekqr-sub">Tap below to open the secure UPI payment page. As soon as you pay, your order is automatically verified &amp; sent to our team!</p>
+            <p class="ekqr-sub">Tap below to open the secure UPI payment page. As soon as you pay, your order is
+              automatically verified &amp; sent to our team!</p>
           </div>
           <div class="upi-box" id="upiBoxWrap" style="display:none;">
             <div class="qr-wrap" id="qrContainer">
@@ -1127,7 +1131,8 @@
                 <button type="button" class="btn-small" id="copyUpiBtn">Copy UPI ID</button>
               </div>
               <a href="#" class="btn-upi" id="upiPayBtn">Pay via UPI App</a>
-              <p class="hint">Backup manual method: scan the QR or tap the button on mobile, then enter the 12-digit UTR number below. Never share your UPI PIN, OTP, or password.</p>
+              <p class="hint">Backup manual method: scan the QR or tap the button on mobile, then enter the 12-digit UTR
+                number below. Never share your UPI PIN, OTP, or password.</p>
             </div>
           </div>
           <div class="wallet-pay-panel" id="walletPayPanel">
@@ -1136,13 +1141,16 @@
             <div class="wallet-pay-row total"><span>Order Amount</span><strong id="walletOrderAmtText">₹0</strong></div>
             <div class="wallet-pay-row"><span>Remaining After Order</span><strong id="walletAfterText">₹0</strong></div>
             <div class="wallet-pay-warn" id="walletInsufficientWarn">
-              Balance kam hai. <a href="index.html#wallet">Wallet me paise add karein →</a> ya upar se <strong>⚡ Auto UPI</strong> choose karein.
+              Balance kam hai. <a href="index.html#wallet">Wallet me paise add karein →</a> ya upar se <strong>⚡ Auto
+                UPI</strong> choose karein.
             </div>
           </div>
           <div class="payment-guide" id="paymentGuideBox">
             <strong>Payment Guide:</strong>
             <ul>
-              <li>When you scan QR using a single phone from Gallery, maximum payment per transaction is <strong>₹2,000</strong>.</li>
+              <li>When you scan QR using a single phone from Gallery, maximum payment per transaction is
+                <strong>₹2,000</strong>.
+              </li>
               <li>For higher amounts, scan &amp; pay using another phone’s UPI app camera.</li>
               <li>Or add money to your wallet multiple times and pay via wallet balance.</li>
             </ul>
@@ -2084,7 +2092,7 @@
     (function checkEkqrReturn() {
       if (typeof URLSearchParams !== 'function' || !ekqrReturnBanner) return;
       const params = new URLSearchParams(window.location.search || '');
-      const txnId = (params.get('ekqr_txn') || '').trim();
+      const txnId = (params.get('ekqr_txn') || params.get('client_txn_id') || '').trim();
       if (!txnId) return;
 
       ekqrReturnBanner.className = 'ekqr-return-banner visible';
