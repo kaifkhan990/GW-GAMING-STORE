@@ -908,102 +908,103 @@
       line-height: 1.55;
     }
 
-    .payment-guide > strong {
-      display: block;
-      color: var(--gold);
-      font-size: 12px;
-      margin-bottom: 5px;
-    }
+    .payment-guide strong {
+      .payment-guide>strong {
+        display: block;
+        color: var(--gold);
+        font-size: 12px;
+        margin-bottom: 5px;
+      }
 
-    .payment-guide ul {
-      margin: 0 0 8px 16px;
-      padding: 0;
-    }
+      .payment-guide ul {
+        margin: 0 0 8px 16px;
+        padding: 0;
+      }
 
-    .payment-guide li {
-      margin-bottom: 3px;
-    }
+      .payment-guide li {
+        margin-bottom: 3px;
+      }
 
-    .payment-guide .no-gpay {
-      padding: 6px 9px;
-      border-radius: 8px;
-      background: rgba(255, 159, 148, 0.16);
-      border: 1px solid rgba(255, 159, 148, 0.45);
-      color: #ffd3ce;
-      font-weight: 800;
-      font-size: 12px;
-    }
+      .payment-guide .no-gpay {
+        padding: 6px 9px;
+        border-radius: 8px;
+        background: rgba(255, 159, 148, 0.16);
+        border: 1px solid rgba(255, 159, 148, 0.45);
+        color: #ffd3ce;
+        font-weight: 800;
+        font-size: 12px;
+      }
 
-    .ekqr-panel {
-      padding: 16px;
-      border: 1px solid rgba(104, 224, 162, 0.45);
-      border-radius: 14px;
-      background: radial-gradient(circle at 95% 0%, rgba(104, 224, 162, 0.14), transparent 55%), #071322;
-      display: none;
-    }
+      .ekqr-panel {
+        padding: 16px;
+        border: 1px solid rgba(104, 224, 162, 0.45);
+        border-radius: 14px;
+        background: radial-gradient(circle at 95% 0%, rgba(104, 224, 162, 0.14), transparent 55%), #071322;
+        display: none;
+      }
 
-    .ekqr-panel.visible {
-      display: block;
-    }
+      .ekqr-panel.visible {
+        display: block;
+      }
 
-    .ekqr-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 9px;
-      border-radius: 99px;
-      border: 1px solid rgba(104, 224, 162, 0.45);
-      background: rgba(104, 224, 162, 0.12);
-      color: #9bf0c5;
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
+      .ekqr-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 9px;
+        border-radius: 99px;
+        border: 1px solid rgba(104, 224, 162, 0.45);
+        background: rgba(104, 224, 162, 0.12);
+        color: #9bf0c5;
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
 
-    .ekqr-amt {
-      font-size: 30px;
-      font-weight: 900;
-      color: var(--gold);
-      line-height: 1.1;
-      margin: 2px 0 6px;
-    }
+      .ekqr-amt {
+        font-size: 30px;
+        font-weight: 900;
+        color: var(--gold);
+        line-height: 1.1;
+        margin: 2px 0 6px;
+      }
 
-    .ekqr-sub {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
+      .ekqr-sub {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
 
-    .ekqr-return-banner {
-      display: none;
-      margin-bottom: 14px;
-      padding: 14px 15px;
-      border-radius: 14px;
-      border: 1px solid rgba(102, 216, 255, 0.45);
-      background: rgba(102, 216, 255, 0.12);
-      color: #d2f1ff;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.55;
-    }
+      .ekqr-return-banner {
+        display: none;
+        margin-bottom: 14px;
+        padding: 14px 15px;
+        border-radius: 14px;
+        border: 1px solid rgba(102, 216, 255, 0.45);
+        background: rgba(102, 216, 255, 0.12);
+        color: #d2f1ff;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.55;
+      }
 
-    .ekqr-return-banner.visible {
-      display: block;
-    }
+      .ekqr-return-banner.visible {
+        display: block;
+      }
 
-    .ekqr-return-banner.ok {
-      border-color: rgba(104, 224, 162, 0.55);
-      background: rgba(104, 224, 162, 0.15);
-      color: #d6fce8;
-    }
+      .ekqr-return-banner.ok {
+        border-color: rgba(104, 224, 162, 0.55);
+        background: rgba(104, 224, 162, 0.15);
+        color: #d6fce8;
+      }
 
-    .ekqr-return-banner.err {
-      border-color: rgba(255, 159, 148, 0.55);
-      background: rgba(255, 159, 148, 0.15);
-      color: #ffd3ce;
-    }
+      .ekqr-return-banner.err {
+        border-color: rgba(255, 159, 148, 0.55);
+        background: rgba(255, 159, 148, 0.15);
+        color: #ffd3ce;
+      }
   </style>
 </head>
 
@@ -1154,6 +1155,7 @@
               <li>For higher amounts, scan &amp; pay using another phone’s UPI app camera.</li>
               <li>Or add money to your wallet multiple times and pay via wallet balance.</li>
             </ul>
+            <div class="no-gpay">⚠️ GPay Not Supported — Use any other UPI app (Paytm, PhonePe, etc.).</div>
             <div class="no-gpay">⚠️ GPay Not Supported — Use any other UPI app (Paytm, PhonePe, etc.)</div>
           </div>
         </section>
@@ -1181,7 +1183,7 @@
       </form>
 
       <div class="support-bar">
-        <span>Need help with Blood Strike, Arena Breakout, Clash of Clans, VN/TW versions, or Binance?</span>
+        <span>Need help with PUBG VN (packs vary by ID), Clash of Clans, or Binance?</span>
         <a href="https://wa.me/918450924466" target="_blank" rel="noopener noreferrer">WhatsApp +91 84509 24466 →</a>
       </div>
     </main>
@@ -1243,6 +1245,15 @@
           { name: '16,950 UC', price: 19500 },
           { name: '25,400 UC', price: 28500 }
         ],
+        'PUBG Taiwan Version': [
+          { name: '63 UC', price: 125 },
+          { name: '191 UC', price: 469 },
+          { name: '700 UC', price: 1250 },
+          { name: '1,875 UC', price: 2650 },
+          { name: '3,990 UC', price: 5100 },
+          { name: '8,400 UC', price: 10000 },
+          { name: '16,800 UC', price: 20000 }
+        ],
         'Free Fire & Free Fire MAX': [
           { name: '100 Diamonds', price: 180 },
           { name: '210 Diamonds', price: 340 },
@@ -1253,13 +1264,29 @@
           { name: '11,500 Diamonds', price: 12000 }
         ],
         'Delta Force': [
-          { name: '72 DC', price: 139 },
+          { name: '72 DC', price: 130 },
           { name: '380 DC', price: 580 },
           { name: '544 DC', price: 825 },
           { name: '886 DC', price: 1099 },
           { name: '2,316 DC', price: 2600 },
           { name: '4,606 DC', price: 4850 },
           { name: '9,396 DC', price: 9800 }
+        ],
+        'Blood Strike': [
+          { name: '105 Gold', price: 115 },
+          { name: '320 Gold', price: 340 },
+          { name: '540 Gold', price: 540 },
+          { name: '1,100 Gold', price: 1080 },
+          { name: '2,260 Gold', price: 2000 },
+          { name: '5,800 Gold', price: 4500 }
+        ],
+        'Arena Breakout': [
+          { name: '66 Bonds', price: 130 },
+          { name: '335 Bonds', price: 600 },
+          { name: '675 Bonds', price: 1100 },
+          { name: '1,690 Bonds', price: 2600 },
+          { name: '3,400 Bonds', price: 5000 },
+          { name: '6,820 Bonds', price: 9900 }
         ]
       },
 
@@ -1267,8 +1294,11 @@
         'PUBG Mobile': 'Global UC · 5–15 min',
         'PUBG Global WOW Token': 'WOW Tokens · Global',
         'PUBG KR UC': 'KR Login · Instant Loading',
+        'PUBG Taiwan Version': 'Character ID · 5–15 min',
         'Free Fire & Free Fire MAX': 'IN, VN, TW · 5–8 min',
-        'Delta Force': 'Delta Coins · 5–15 min'
+        'Delta Force': 'Delta Coins · 5–15 min',
+        'Blood Strike': 'Gold · User ID · 5–15 min',
+        'Arena Breakout': 'Bonds · Mobile · 5–15 min'
       },
 
       GAME_NOTES: {
@@ -1421,7 +1451,7 @@
 
     function supportsPlayerLookup(gameName) {
       const k = normalizeKey(gameName);
-      if (k.indexOf('pubgkr') !== -1) return false;
+      if (k.indexOf('pubgkr') !== -1 || k.indexOf('pubgtaiwan') !== -1 || k.indexOf('pubgtw') !== -1 || k.indexOf('pubgvn') !== -1) return false;
       return k.indexOf('pubg') !== -1 || k.indexOf('freefire') !== -1 || k.indexOf('deltaforce') !== -1;
     }
 
