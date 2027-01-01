@@ -1936,7 +1936,7 @@
           if (wRes && wRes.ok) {
             if (typeof wRes.balance === 'number') walletBalance = wRes.balance;
             saveLocalOrderHistory(wRes.orderId, gameId, formattedAmountW);
-            window.GWAuth.saveOrder({
+            await window.GWAuth.saveOrder({
               orderId: wRes.orderId,
               game: selectedGame,
               pack: selectedPack.name,
@@ -2011,7 +2011,7 @@
         if (res.ok && result && result.ok) {
           saveLocalOrderHistory(result.orderId, gameId, formattedAmount);
           if (window.GWAuth && window.GWAuth.getUser()) {
-            window.GWAuth.saveOrder({
+            await window.GWAuth.saveOrder({
               orderId: result.orderId,
               game: selectedGame,
               pack: selectedPack.name,
@@ -2160,22 +2160,36 @@
                 localStorage.setItem('gwPurchaseHistory', JSON.stringify(history.slice(0, 50)));
               }
             } catch { }
-            const saveCloud = () => {
-              if (window.GWAuth && window.GWAuth.getUser() && window.GWAuth.saveOrder) {
-                window.GWAuth.saveOrder({
-                  orderId: ordId,
-                  game: data.game || selectedGame,
-                  pack: data.pack || selectedPack.name,
-                  gameId: data.gameId || '',
-                  playerName: data.playerName || '',
-                  amount: data.amount || formatInr(selectedPack.price),
-                  utr: 'EKQR:' + (data.upiTxnId || txnId),
-                  contact: data.contact || ''
+            let cloudSaved = false;
+            const saveCloudWithUser = (u) => {
+              if (cloudSaved || !u || !window.GWAuth || !window.GWAuth.saveOrder) return;
+              cloudSaved = true;
+              window.GWAuth.saveOrder({
+                orderId: ordId,
+                game: data.game || selectedGame,
+                pack: data.pack || selectedPack.name,
+                gameId: data.gameId || '',
+                playerName: data.playerName || '',
+                amount: data.amount || formatInr(selectedPack.price),
+                utr: 'EKQR:' + (data.upiTxnId || txnId),
+                contact: data.contact || ''
+              });
+            };
+            const attachCloudSave = () => {
+              if (!window.GWAuth) return;
+              if (window.GWAuth.getUser()) {
+                saveCloudWithUser(window.GWAuth.getUser());
+              } else if (window.GWAuth.onAuthChange) {
+                const unsub = window.GWAuth.onAuthChange((u) => {
+                  if (u) {
+                    saveCloudWithUser(u);
+                    if (typeof unsub === 'function') unsub();
+                  }
                 });
               }
             };
-            if (window.GWAuth && window.GWAuth.getUser()) saveCloud();
-            else window.addEventListener('gw-auth-ready', () => setTimeout(saveCloud, 800), { once: true });
+            if (window.GWAuth) attachCloudSave();
+            else window.addEventListener('gw-auth-ready', attachCloudSave, { once: true });
             if (window.history && window.history.replaceState) {
               window.history.replaceState({}, '', window.location.pathname);
             }

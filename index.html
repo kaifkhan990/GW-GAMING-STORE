@@ -5267,7 +5267,8 @@
           row.appendChild(document.createTextNode("Pack: " + (item.pack || "—") + (item.amount ? " • " + item.amount : "")));
           if (isCloud && item.utr) { row.appendChild(document.createElement("br")); row.appendChild(document.createTextNode("UTR: " + item.utr)); }
           var ts = item.createdAtMs || item.createdAt;
-          if (ts) { row.appendChild(document.createElement("br")); row.appendChild(document.createTextNode("Date: " + new Date(ts).toLocaleString())); }
+          if (item.date) { row.appendChild(document.createElement("br")); row.appendChild(document.createTextNode("Date: " + item.date)); }
+          else if (ts) { row.appendChild(document.createElement("br")); row.appendChild(document.createTextNode("Date: " + new Date(ts).toLocaleString())); }
           if (orderId) {
             var bar = buildOrderProgressBar(statusText);
             bar.setAttribute("data-live-bar-id", orderId.toUpperCase());
@@ -5382,16 +5383,60 @@
                 box.appendChild(chips); savedIdsWrap.appendChild(box);
               }
             } catch (e) { }
-            try {
-              var cloudItems = await authApi.getOrders(50);
-              if (cloudItems.length) {
-                cloudItems.forEach(function (item) { historyList.appendChild(renderOrderRow(item, true)); });
-                refreshLiveStatuses();
-                return;
-              }
-            } catch (e) { }
+            var loadingOrders = document.createElement("div"); loadingOrders.className = "history-empty";
+            loadingOrders.textContent = "Loading your orders...";
+            historyList.appendChild(loadingOrders);
+
+            var serverItems = [], cloudItems = [], localItems = [];
+            try { localItems = JSON.parse(localStorage.getItem("gwPurchaseHistory") || "[]"); } catch (e) { localItems = []; }
+            var settled = await Promise.all([
+              authApi.getServerOrders ? authApi.getServerOrders().catch(function () { return null; }) : Promise.resolve(null),
+              authApi.getOrders ? authApi.getOrders(50).catch(function () { return []; }) : Promise.resolve([])
+            ]);
+            if (settled[0] && settled[0].ok && Array.isArray(settled[0].orders)) {
+              serverItems = settled[0].orders;
+            }
+            if (Array.isArray(settled[1])) {
+              cloudItems = settled[1];
+            }
+
+            // Merge & dedupe by Order ID (server Sheet status always wins!)
+            var mergedMap = {};
+            var mergedList = [];
+            function addUnique(list, sourceTag) {
+              list.forEach(function (it) {
+                if (!it) return;
+                var oid = String(it.orderId || "").trim().toUpperCase();
+                if (!oid && it.pack) {
+                  var m = String(it.pack).match(/Order ID:\s*([A-Z0-9\-]+)/i);
+                  if (m) oid = m[1].toUpperCase();
+                }
+                if (oid && mergedMap[oid]) {
+                  var existing = mergedMap[oid];
+                  if (sourceTag === "server" && it.status) existing.status = it.status;
+                  if (!existing.playerName && it.playerName) existing.playerName = it.playerName;
+                  if (!existing.date && it.date) existing.date = it.date;
+                  if (!existing.createdAtMs && (it.createdAtMs || it.createdAt)) existing.createdAtMs = it.createdAtMs || it.createdAt;
+                  if (!existing.utr && it.utr) existing.utr = it.utr;
+                  return;
+                }
+                var copy = Object.assign({}, it);
+                if (oid) mergedMap[oid] = copy;
+                mergedList.push(copy);
+              });
+            }
+            addUnique(serverItems, "server");
+            addUnique(cloudItems, "cloud");
+            addUnique(localItems, "local");
+
+            historyList.textContent = "";
+            if (mergedList.length) {
+              mergedList.forEach(function (item) { historyList.appendChild(renderOrderRow(item, true)); });
+              refreshLiveStatuses();
+              return;
+            }
             var emptyCloud = document.createElement("div"); emptyCloud.className = "history-empty";
-            emptyCloud.textContent = "No cloud orders yet. Place your next order while logged in to save it here forever!";
+            emptyCloud.textContent = "No orders found yet. Place your next order while logged in to see it here automatically!";
             historyList.appendChild(emptyCloud);
             return;
           }

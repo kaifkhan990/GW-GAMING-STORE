@@ -431,6 +431,10 @@ async function placeWalletOrder(orderData) {
   return callWalletApi("walletOrder", orderData);
 }
 
+async function getServerOrders() {
+  return callWalletApi("myOrders");
+}
+
 async function createEkqrWalletTopup(amount, website = "") {
   return callWalletApi("ekqrCreateWalletTopup", { amount, website });
 }
@@ -456,6 +460,7 @@ window.GWAuth = {
   getUser: () => serializeUser(currentUser),
   getIdToken,
   getWalletInfo,
+  getServerOrders,
   submitWalletTopup,
   placeWalletOrder,
   createEkqrWalletTopup,
