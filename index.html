@@ -5597,6 +5597,7 @@
             try {
               var eRes = await window.GWAuth.createEkqrWalletTopup(amt, walletHp ? walletHp.value : "");
               if (eRes && eRes.ok && eRes.paymentUrl) {
+                try { localStorage.setItem("gwLastEkqrWalletTxn", JSON.stringify({ id: eRes.clientTxnId, at: Date.now() })); } catch (e) { }
                 setWalletStatus("ok", "Redirecting to Auto UPI payment page...");
                 window.location.href = eRes.paymentUrl;
                 return;
@@ -5634,8 +5635,25 @@
 
         (function checkWalletEkqrReturn() {
           if (typeof URLSearchParams !== "function") return;
+          var hrefStr = String(window.location.href || "");
           var sp = new URLSearchParams(window.location.search || "");
-          var txn = (sp.get("ekqr_txn") || sp.get("client_txn_id") || "").trim();
+          var rawTxn = (sp.get("ekqr_txn") || sp.get("client_txn_id") || "").trim();
+          var txn = "";
+          var m = (rawTxn + " " + hrefStr).match(/\b(EKW-[A-Z0-9]+-[A-Z0-9]+)\b/i);
+          if (m) {
+            txn = m[1].toUpperCase();
+          } else if (rawTxn) {
+            txn = rawTxn.split(/[?&#\s]/)[0].trim().toUpperCase();
+          } else {
+            try {
+              var saved = JSON.parse(localStorage.getItem("gwLastEkqrWalletTxn") || "null");
+              if (saved && saved.id && (Date.now() - Number(saved.at || 0)) < 20 * 60 * 1000) {
+                txn = String(saved.id).trim().toUpperCase();
+              } else if (saved) {
+                localStorage.removeItem("gwLastEkqrWalletTxn");
+              }
+            } catch (e) { }
+          }
           if (!txn) return;
           if (window.location.hash !== "#wallet") {
             try { history.replaceState({}, "", window.location.pathname + window.location.search + "#wallet"); } catch (e) { }
@@ -5655,6 +5673,7 @@
                 var d = null;
                 try { d = JSON.parse(t); } catch (e) { d = null; }
                 if (d && d.ok && d.paid) {
+                  try { localStorage.removeItem("gwLastEkqrWalletTxn"); } catch (e) { }
                   setWalletStatus("ok", "✅ " + (d.amount || "") + " added to your GW Wallet! Ref: " + (d.txnId || txn));
                   if (typeof d.balance === "number" && walletBalanceText) walletBalanceText.textContent = fmtInr(d.balance);
                   try { history.replaceState({}, "", window.location.pathname + "#wallet"); } catch (e) { }
@@ -5662,6 +5681,7 @@
                   return;
                 }
                 if (d && d.status === "failed") {
+                  try { localStorage.removeItem("gwLastEkqrWalletTxn"); } catch (e) { }
                   setWalletStatus("err", "❌ Wallet top-up failed or cancelled. Please try again.");
                   return;
                 }
